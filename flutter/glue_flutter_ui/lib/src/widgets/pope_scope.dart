@@ -17,10 +17,18 @@ Eval<Ir> _createPopScope(WidgetProperties properties) {
   if (child == null) {
     return throwError(wrongArgumentType(['Property `child` required']));
   }
-  final popScopeWidget = PopScope(
-    key: properties.key,
-    canPop: properties.getBool('can-pop') ?? true,
-    child: child,
-  );
-  return Eval.pure(IrNativeValue(Value(popScopeWidget)));
+  return getRuntime().map((runtime) {
+    final onPopInvoked = properties
+        .getCallback<bool>('on-pop-invoked')
+        ?.call(runtime);
+    final popScopeWidget = PopScope(
+      key: properties.key,
+      canPop: properties.getBool('can-pop') ?? true,
+      onPopInvokedWithResult: onPopInvoked == null
+          ? null
+          : (didPop, _) => onPopInvoked(didPop),
+      child: child,
+    );
+    return IrNativeValue(Value(popScopeWidget));
+  });
 }
