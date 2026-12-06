@@ -1,8 +1,8 @@
-# Haskell collections module
+# Collections module
 
-The native module `ffi.collections` provides immutable runtime maps and sets. Hosts expose it using `Glue.Lib.Collections.collections` and the existing module environment or registration machinery.
+The native module `ffi.collections` provides immutable runtime maps and sets in Haskell and Dart. Haskell hosts expose `Glue.Lib.Collections.collections`; Dart hosts import `package:glue/lib/collections.dart` and expose `collectionsModule` through the existing module environment or registration machinery.
 
-`empty-set` returns a `NativeValue` wrapping `HashSet (IR Eval)`. `empty-map` returns a `NativeValue` wrapping `HashMap (IR Eval) (IR Eval)`. `extractSet` and `extractMap` in `Glue.Lib.Collections.Value` provide typed access for Haskell integrations. Collection updates use persistent Haskell data structures.
+In Haskell, `empty-set` returns a `NativeValue` wrapping `HashSet (IR Eval)`. `empty-map` returns a `NativeValue` wrapping `HashMap (IR Eval) (IR Eval)`. `extractSet` and `extractMap` in `Glue.Lib.Collections.Value` provide typed access for Haskell integrations. Collection updates use persistent Haskell data structures.
 
 ## Collection functions
 
@@ -51,7 +51,7 @@ Arguments below are written in application order. Functions with multiple argume
 
 ### Operation semantics
 
-- Every operation producing a map or set returns a `NativeValue` wrapping the corresponding immutable Haskell collection. Existing collections remain unchanged.
+- Every operation producing a map or set returns a native value wrapping the corresponding immutable host collection. Existing collections remain unchanged.
 - Keys, elements, and values are stored as IR values without string conversion. Stored data is not re-evaluated by collection operations.
 - List conversion functions do not promise iteration order.
 - Reject malformed constructor inputs, incorrect collection kinds, and unrelated native values using the existing evaluation error mechanism.
@@ -74,7 +74,7 @@ With the module exports and builtins in scope:
 
 Arguments follow ordinary evaluation rules. Quote symbols and lists when using them as literal data keys. Operations do not evaluate stored keys or values again.
 
-## Equality and hashing
+## Haskell equality and hashing
 
 Keys and set elements use the existing Haskell `Eq (IR m)` instance and the IR `Hashable` instance. Lists and objects compare structurally; equal dotted symbols hash using their full textual name; positive and negative floating-point zero hash identically. Hashes and iteration order are not a serialization format.
 
@@ -85,3 +85,13 @@ The native wrappers themselves retain the existing opaque native-value equality 
 ## Haskell module organization
 
 `Glue.Lib.Collections` registers the exported functions. Each operation lives in its own `Glue.Lib.Collections.*` module with a named IR value, implementation function, and explicit currying, following `Glue.Lib.List`. `Glue.Lib.Collections.Value` contains the native collection types, wrapping, extraction, and validation helpers.
+
+## Dart implementation
+
+Dart wraps `IMap<Ir, Ir>` and `ISet<Ir>` from `fast_immutable_collections` in `IrNativeValue`. `empty-map` and `empty-set` are `IrEvaluable` values; `map-from-list` and `set-from-list` are ordinary native functions. Updates return new immutable collections.
+
+The public module entry point is `package:glue/lib/collections.dart`. `package:glue/src/lib/collections/value.dart` contains the `CollectionMap` and `CollectionSet` aliases and typed wrapping/extraction helpers. Each operation has its own file under `src/lib/collections`, with explicit native-function currying.
+
+Keys use Dart IR `==` and `hashCode`. Structural values compare by their contents; callable values use identity; native values follow the wrapped Dart value's equality. These are Dart's existing rules and do not need to match Haskell's opaque-value behavior.
+
+The Dart collection tests include seven reproducible randomized properties with 100 cases each, covering immutable updates, map and set round trips, merge precedence, set algebra, and structural key equality/hashing. Additional cases exercise empty evaluable constructors, native keys, `Void`, signed zero, and input errors.
