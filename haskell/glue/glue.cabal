@@ -49,6 +49,29 @@ library
     Glue.Lib.Builtin.Quote
     Glue.Lib.Builtin.Try
     Glue.Lib.Builtin.Void
+    Glue.Lib.Collections
+    Glue.Lib.Collections.Add
+    Glue.Lib.Collections.Clear
+    Glue.Lib.Collections.Contains
+    Glue.Lib.Collections.Difference
+    Glue.Lib.Collections.Elements
+    Glue.Lib.Collections.Empty
+    Glue.Lib.Collections.EmptyMap
+    Glue.Lib.Collections.EmptySet
+    Glue.Lib.Collections.Entries
+    Glue.Lib.Collections.Get
+    Glue.Lib.Collections.Intersection
+    Glue.Lib.Collections.Keys
+    Glue.Lib.Collections.MapFromList
+    Glue.Lib.Collections.Merge
+    Glue.Lib.Collections.Put
+    Glue.Lib.Collections.Remove
+    Glue.Lib.Collections.SetFromList
+    Glue.Lib.Collections.Size
+    Glue.Lib.Collections.Subset
+    Glue.Lib.Collections.Union
+    Glue.Lib.Collections.Value
+    Glue.Lib.Collections.Values
     Glue.Lib.IO
     Glue.Lib.IO.Print
     Glue.Lib.IO.Read
@@ -127,9 +150,11 @@ library
     containers,
     directory,
     filepath,
+    hashable,
     megaparsec,
     text,
     transformers,
+    unordered-containers,
 
   default-language: GHC2024
   default-extensions:
@@ -168,6 +193,7 @@ test-suite glue-test
     Glue.Lib.Builtin.LambdaSpec
     Glue.Lib.Builtin.QuoteSpec
     Glue.Lib.Builtin.TrySpec
+    Glue.Lib.CollectionsSpec
     Glue.Lib.IO.PrintSpec
     Glue.Lib.List.AppendSpec
     Glue.Lib.List.ButlastSpec
@@ -227,9 +253,11 @@ test-suite glue-test
     base,
     containers,
     glue,
+    hashable,
     hspec,
     quickcheck-instances,
     text,
+    unordered-containers,
 
   build-tool-depends: hspec-discover:hspec-discover
   default-language: GHC2024

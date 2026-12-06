@@ -26,6 +26,7 @@ module Glue.IR (
 ) where
 
 import Data.Dynamic (Dynamic, fromDynamic, toDyn)
+import Data.Hashable (Hashable (..))
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
 import Data.Text (Text)
@@ -112,6 +113,29 @@ instance Eq (IR m) where
     NativeValue a == NativeValue b = a == b
     Void == Void = True
     _ == _ = False
+
+-- Hashing follows Eq: dotted-symbol parts are a cache, objects use key order,
+-- and negative zero must hash like positive zero. Opaque values never compare
+-- equal under the existing Eq instance; constructor hashes suffice for them.
+instance Hashable (IR m) where
+    hashWithSalt salt ir = case ir of
+        Integer n -> hashWithSalt (tag 0) n
+        Float n -> hashWithSalt (tag 1) (if n == 0 then 0 else n)
+        String s -> hashWithSalt (tag 2) s
+        Bool b -> hashWithSalt (tag 3) b
+        Symbol s -> hashWithSalt (tag 4) s
+        DottedSymbol s _ -> hashWithSalt (tag 5) s
+        List xs -> hashWithSalt (tag 6) xs
+        Object xs -> hashWithSalt (tag 7) (Map.toAscList xs)
+        Void -> tag 8
+        Evaluable _ -> tag 9
+        NativeValue _ -> tag 10
+        NativeFunc _ -> tag 11
+        Special _ -> tag 12
+        Closure{} -> tag 13
+      where
+        tag :: Int -> Int
+        tag = hashWithSalt salt
 
 -- Accessor functions for abstraction
 isList :: IR m -> Bool
