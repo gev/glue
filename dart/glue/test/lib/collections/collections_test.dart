@@ -101,8 +101,8 @@ void main() {
         expect(call('size', [emptyCollection(name)]), IrInteger(0));
         expect(call('size', [call(name, [])]), IrInteger(0));
       }
-      expect(extractMap(emptyCollection('empty-map')), CollectionMap());
-      expect(extractSet(emptyCollection('empty-set')), CollectionSet());
+      expect(to<CollectionMap>(emptyCollection('empty-map')), CollectionMap());
+      expect(to<CollectionSet>(emptyCollection('empty-set')), CollectionSet());
     });
 
     property('partial applications can be reused across collections', (random) {
@@ -220,7 +220,7 @@ void main() {
         ('intersection', xs.intersection(ys)),
         ('difference', xs.difference(ys)),
       ]) {
-        final actual = extractSet(
+        final actual = to<CollectionSet>(
           call(name, name == 'difference' ? [b, a] : [a, b]),
         )!;
         expect(actual.toSet(), expected.map(IrInteger.new).toSet());
@@ -234,7 +234,7 @@ void main() {
       final rebuilt = call('set-from-list', [
         call('elements', [original]),
       ]);
-      expect(extractSet(rebuilt), extractSet(original));
+      expect(to<CollectionSet>(rebuilt), to<CollectionSet>(original));
     });
 
     property('equal structural keys hash equally and find the same entry', (

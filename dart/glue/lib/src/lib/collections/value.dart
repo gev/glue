@@ -9,24 +9,14 @@ typedef CollectionSet = ISet<Ir>;
 Ir wrapMap(CollectionMap value) => IrNativeValue(hostValue(value));
 Ir wrapSet(CollectionSet value) => IrNativeValue(hostValue(value));
 
-CollectionMap? extractMap(Ir ir) => switch (ir) {
-  IrNativeValue(:final value) => extractValue<CollectionMap>(value),
-  _ => null,
-};
-
-CollectionSet? extractSet(Ir ir) => switch (ir) {
-  IrNativeValue(:final value) => extractValue<CollectionSet>(value),
-  _ => null,
-};
-
 Eval<Ir> withMap(Ir ir, Eval<Ir> Function(CollectionMap) f) =>
-    switch (extractMap(ir)) {
+    switch (to<CollectionMap>(ir)) {
       final CollectionMap value => f(value),
       null => invalid(['map']),
     };
 
 Eval<Ir> withSet(Ir ir, Eval<Ir> Function(CollectionSet) f) =>
-    switch (extractSet(ir)) {
+    switch (to<CollectionSet>(ir)) {
       final CollectionSet value => f(value),
       null => invalid(['set']),
     };
@@ -35,9 +25,9 @@ Eval<Ir> shared(
   Ir ir,
   Eval<Ir> Function(CollectionMap) fm,
   Eval<Ir> Function(CollectionSet) fs,
-) => switch (extractMap(ir)) {
+) => switch (to<CollectionMap>(ir)) {
   final CollectionMap value => fm(value),
-  null => switch (extractSet(ir)) {
+  null => switch (to<CollectionSet>(ir)) {
     final CollectionSet value => fs(value),
     null => invalid(['map or set']),
   },

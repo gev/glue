@@ -76,7 +76,7 @@ Arguments below are written in application order. Functions with multiple argume
 - [x] Implement the constructor arguments and input validation specified above.
 - [x] Implement hashing for IR values consistent with Haskell key equality. Account for all constructors, nested values, and equal floating-point zeros.
 - [x] Document key lookup behavior for values whose existing equality is non-reflexive, including callable and native values. These values are accepted for storage, but retain their existing inability to match in equality-based lookup; no identity equality is introduced.
-- [x] Implement the collection constructors and typed extraction helpers.
+- [x] Implement the collection constructors and use the existing IR extraction helpers (`getValueFromIR` and `extractValue`).
 - [x] Implement the shared, map, and set functions specified above, with one operation per module and explicit currying following `Glue.Lib.List`. Keep `Glue.Lib.Collections` limited to export registration.
 - [x] Register the collections module following the existing native-module conventions.
 - [x] Add the required Cabal dependencies and module declarations.

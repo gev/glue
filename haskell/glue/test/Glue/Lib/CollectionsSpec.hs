@@ -8,9 +8,9 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import Glue.Eval (Eval, apply, eval, runEvalSimple)
 import Glue.Lib.Builtin.Quote (quote)
-import Glue.IR (IR (..), hostValue)
+import Glue.IR (IR (..), extractValue, getValueFromIR, hostValue)
 import Glue.Lib.Collections (collections)
-import Glue.Lib.Collections.Value (extractMap, extractSet)
+import Glue.Lib.Collections.Value (CollectionMap, CollectionSet)
 import Glue.Module (ModuleInfo (..), envFromModule)
 import Test.Hspec
 import Test.Hspec.QuickCheck (prop)
@@ -64,8 +64,8 @@ spec = describe "ffi.collections" do
     it "evaluates empty-set and empty-map as empty native collections" do
         s <- emptyCollection "empty-set"
         m <- emptyCollection "empty-map"
-        extractSet s `shouldBe` Just HS.empty
-        extractMap m `shouldBe` Just HM.empty
+        (getValueFromIR s >>= extractValue :: Maybe CollectionSet) `shouldBe` Just HS.empty
+        (getValueFromIR m >>= extractValue :: Maybe CollectionMap) `shouldBe` Just HM.empty
         mapM_ (\name -> do
             result <- runEvalSimple (eval $ List [Symbol name]) (envFromModule collections)
             case result of
@@ -78,7 +78,7 @@ spec = describe "ffi.collections" do
         _ <- call "put" [key, Integer 1, m]
         freshSet <- emptyCollection "empty-set"
         freshMap <- emptyCollection "empty-map"
-        pure $ extractSet freshSet == Just HS.empty && extractMap freshMap == Just HM.empty
+        pure $ (getValueFromIR freshSet >>= extractValue :: Maybe CollectionSet) == Just HS.empty && (getValueFromIR freshMap >>= extractValue :: Maybe CollectionMap) == Just HM.empty
     it "exposes the module through the evaluator" do
         let expression = List [Symbol "size", List [Symbol "set-from-list", List [Symbol "quote",List [Integer 1,Integer 1,Integer 2]]]]
         result <- runEvalSimple (eval expression) (M.singleton "quote" quote : envFromModule collections)
@@ -155,7 +155,7 @@ spec = describe "ffi.collections" do
         sub <- call "subset?" [a,b]
         let x = HS.fromList $ fmap Integer xs
             y = HS.fromList $ fmap Integer ys
-        pure $ extractSet u == Just (HS.union x y) && extractSet i == Just (HS.intersection x y) && extractSet d == Just (HS.difference x y) && sub == Bool (HS.isSubsetOf x y)
+        pure $ (getValueFromIR u >>= extractValue :: Maybe CollectionSet) == Just (HS.union x y) && (getValueFromIR i >>= extractValue :: Maybe CollectionSet) == Just (HS.intersection x y) && (getValueFromIR d >>= extractValue :: Maybe CollectionSet) == Just (HS.difference x y) && sub == Bool (HS.isSubsetOf x y)
     prop "equal reconstructed keys hash equally and retrieve the same entry" $ \(Key k) salt -> ioProperty do
         let copy = rebuild k
         m <- makeMap [(k,Integer 42)]
@@ -171,8 +171,8 @@ spec = describe "ffi.collections" do
     it "wraps actual Haskell collections and retains Void" do
         m <- makeMap [(Void,Void)]
         s <- makeSet [Void]
-        extractMap m `shouldBe` Just (HM.singleton Void Void)
-        extractSet s `shouldBe` Just (HS.singleton Void)
+        (getValueFromIR m >>= extractValue :: Maybe CollectionMap) `shouldBe` Just (HM.singleton Void Void)
+        (getValueFromIR s >>= extractValue :: Maybe CollectionSet) `shouldBe` Just (HS.singleton Void)
         call "contains?" [Void, m] `shouldReturn` Bool True
         call "contains?" [Integer 9, m] `shouldReturn` Bool False
         call "get" [Integer 9, m] `shouldReturn` Void
