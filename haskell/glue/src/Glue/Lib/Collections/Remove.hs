@@ -10,8 +10,8 @@ remove :: IR Eval
 remove = NativeFunc removeImpl
 
 removeImpl :: IR Eval -> Eval (IR Eval)
-removeImpl collection = pure $ NativeFunc (removeWith collection)
+removeImpl key = pure $ NativeFunc (removeWith key)
 
 removeWith :: IR Eval -> IR Eval -> Eval (IR Eval)
-removeWith collection key =
+removeWith key collection =
     shared (pure . wrapMap . HM.delete key) (pure . wrapSet . HS.delete key) collection

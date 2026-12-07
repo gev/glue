@@ -9,10 +9,10 @@ difference :: IR Eval
 difference = NativeFunc differenceImpl
 
 differenceImpl :: IR Eval -> Eval (IR Eval)
-differenceImpl collection = pure $ NativeFunc (differenceWith collection)
+differenceImpl exclusions = pure $ NativeFunc (differenceWith exclusions)
 
 differenceWith :: IR Eval -> IR Eval -> Eval (IR Eval)
-differenceWith left right =
-    withSet left $ \leftSet ->
-        withSet right $ \rightSet ->
-            pure $ wrapSet $ HS.difference leftSet rightSet
+differenceWith exclusions collection =
+    withSet exclusions $ \incoming ->
+        withSet collection $ \target ->
+            pure $ wrapSet $ HS.difference target incoming

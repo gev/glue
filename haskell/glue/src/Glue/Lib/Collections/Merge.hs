@@ -9,10 +9,10 @@ merge :: IR Eval
 merge = NativeFunc mergeImpl
 
 mergeImpl :: IR Eval -> Eval (IR Eval)
-mergeImpl collection = pure $ NativeFunc (mergeWith collection)
+mergeImpl entries = pure $ NativeFunc (mergeWith entries)
 
 mergeWith :: IR Eval -> IR Eval -> Eval (IR Eval)
-mergeWith left right =
-    withMap left $ \leftMap ->
-        withMap right $ \rightMap ->
-            pure $ wrapMap $ HM.union rightMap leftMap
+mergeWith entries collection =
+    withMap entries $ \incoming ->
+        withMap collection $ \target ->
+            pure $ wrapMap $ HM.union incoming target

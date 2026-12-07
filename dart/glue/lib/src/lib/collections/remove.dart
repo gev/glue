@@ -4,11 +4,10 @@ import 'package:glue/src/lib/collections/value.dart';
 
 final Ir remove = IrNativeFunc(removeImpl);
 
-Eval<Ir> removeImpl(Ir collection) =>
-    Eval.pure(IrNativeFunc(removeWith(collection)));
+Eval<Ir> removeImpl(Ir key) => Eval.pure(IrNativeFunc(removeWith(key)));
 
-Eval<Ir> Function(Ir) removeWith(Ir collection) =>
-    (Ir key) => shared(
+Eval<Ir> Function(Ir) removeWith(Ir key) =>
+    (Ir collection) => shared(
       collection,
       (m) => Eval.pure(wrapMap(m.remove(key))),
       (s) => Eval.pure(wrapSet(s.remove(key))),

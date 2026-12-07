@@ -4,11 +4,13 @@ import 'package:glue/src/lib/collections/value.dart';
 
 final Ir merge = IrNativeFunc(mergeImpl);
 
-Eval<Ir> mergeImpl(Ir collection) =>
-    Eval.pure(IrNativeFunc(mergeWith(collection)));
+Eval<Ir> mergeImpl(Ir entries) => Eval.pure(IrNativeFunc(mergeWith(entries)));
 
-Eval<Ir> Function(Ir) mergeWith(Ir collection) =>
-    (Ir key) => withMap(
-      collection,
-      (left) => withMap(key, (right) => Eval.pure(wrapMap(left.addAll(right)))),
+Eval<Ir> Function(Ir) mergeWith(Ir entries) =>
+    (Ir collection) => withMap(
+      entries,
+      (incoming) => withMap(
+        collection,
+        (target) => Eval.pure(wrapMap(target.addAll(incoming))),
+      ),
     );

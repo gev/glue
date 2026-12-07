@@ -4,11 +4,13 @@ import 'package:glue/src/lib/collections/value.dart';
 
 final Ir union = IrNativeFunc(unionImpl);
 
-Eval<Ir> unionImpl(Ir collection) =>
-    Eval.pure(IrNativeFunc(unionWith(collection)));
+Eval<Ir> unionImpl(Ir elements) => Eval.pure(IrNativeFunc(unionWith(elements)));
 
-Eval<Ir> Function(Ir) unionWith(Ir collection) =>
-    (Ir key) => withSet(
-      collection,
-      (left) => withSet(key, (right) => Eval.pure(wrapSet(left.union(right)))),
+Eval<Ir> Function(Ir) unionWith(Ir elements) =>
+    (Ir collection) => withSet(
+      elements,
+      (incoming) => withSet(
+        collection,
+        (target) => Eval.pure(wrapSet(target.union(incoming))),
+      ),
     );

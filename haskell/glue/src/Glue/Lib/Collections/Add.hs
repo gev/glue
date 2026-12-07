@@ -9,7 +9,7 @@ add :: IR Eval
 add = NativeFunc addImpl
 
 addImpl :: IR Eval -> Eval (IR Eval)
-addImpl collection = pure $ NativeFunc (addWith collection)
+addImpl value = pure $ NativeFunc (addWith value)
 
 addWith :: IR Eval -> IR Eval -> Eval (IR Eval)
-addWith collection value = withSet collection $ pure . wrapSet . HS.insert value
+addWith value collection = withSet collection $ pure . wrapSet . HS.insert value

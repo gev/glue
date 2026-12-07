@@ -9,10 +9,10 @@ put :: IR Eval
 put = NativeFunc putImpl
 
 putImpl :: IR Eval -> Eval (IR Eval)
-putImpl collection = pure $ NativeFunc (putWith collection)
+putImpl key = pure $ NativeFunc (putWith key)
 
 putWith :: IR Eval -> IR Eval -> Eval (IR Eval)
-putWith collection key = pure $ NativeFunc (putValue collection key)
+putWith key value = pure $ NativeFunc (putValue key value)
 
 putValue :: IR Eval -> IR Eval -> IR Eval -> Eval (IR Eval)
-putValue collection key value = withMap collection $ pure . wrapMap . HM.insert key value
+putValue key value collection = withMap collection $ pure . wrapMap . HM.insert key value

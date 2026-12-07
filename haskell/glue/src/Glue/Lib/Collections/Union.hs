@@ -9,10 +9,10 @@ union :: IR Eval
 union = NativeFunc unionImpl
 
 unionImpl :: IR Eval -> Eval (IR Eval)
-unionImpl collection = pure $ NativeFunc (unionWith collection)
+unionImpl elements = pure $ NativeFunc (unionWith elements)
 
 unionWith :: IR Eval -> IR Eval -> Eval (IR Eval)
-unionWith left right =
-    withSet left $ \leftSet ->
-        withSet right $ \rightSet ->
-            pure $ wrapSet $ HS.union leftSet rightSet
+unionWith elements collection =
+    withSet elements $ \incoming ->
+        withSet collection $ \target ->
+            pure $ wrapSet $ HS.union target incoming

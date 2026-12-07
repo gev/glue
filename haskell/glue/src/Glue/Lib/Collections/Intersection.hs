@@ -9,10 +9,10 @@ intersection :: IR Eval
 intersection = NativeFunc intersectionImpl
 
 intersectionImpl :: IR Eval -> Eval (IR Eval)
-intersectionImpl collection = pure $ NativeFunc (intersectionWith collection)
+intersectionImpl elements = pure $ NativeFunc (intersectionWith elements)
 
 intersectionWith :: IR Eval -> IR Eval -> Eval (IR Eval)
-intersectionWith left right =
-    withSet left $ \leftSet ->
-        withSet right $ \rightSet ->
-            pure $ wrapSet $ HS.intersection leftSet rightSet
+intersectionWith elements collection =
+    withSet elements $ \incoming ->
+        withSet collection $ \target ->
+            pure $ wrapSet $ HS.intersection target incoming

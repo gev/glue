@@ -4,12 +4,14 @@ import 'package:glue/src/lib/collections/value.dart';
 
 final Ir subset = IrNativeFunc(subsetImpl);
 
-Eval<Ir> subsetImpl(Ir collection) =>
-    Eval.pure(IrNativeFunc(subsetWith(collection)));
+Eval<Ir> subsetImpl(Ir candidate) =>
+    Eval.pure(IrNativeFunc(subsetWith(candidate)));
 
-Eval<Ir> Function(Ir) subsetWith(Ir collection) =>
-    (Ir key) => withSet(
-      collection,
-      (left) =>
-          withSet(key, (right) => Eval.pure(IrBool(right.containsAll(left)))),
+Eval<Ir> Function(Ir) subsetWith(Ir candidate) =>
+    (Ir collection) => withSet(
+      candidate,
+      (incoming) => withSet(
+        collection,
+        (target) => Eval.pure(IrBool(target.containsAll(incoming))),
+      ),
     );

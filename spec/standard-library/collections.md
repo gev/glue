@@ -6,7 +6,7 @@ In Haskell, `empty-set` returns a `NativeValue` wrapping `HashSet (IR Eval)`. `e
 
 ## Collection functions
 
-Arguments below are written in application order. Functions with multiple arguments use the existing native-function currying convention. Collection arguments come first.
+Arguments below are written in application order. Functions with multiple arguments use the existing native-function currying convention. The collection being queried or transformed comes last, allowing partial application of keys, values, and incoming collections.
 
 ### Constructors
 
@@ -23,31 +23,31 @@ Arguments below are written in application order. Functions with multiple argume
 | --- | --- |
 | `size collection` | Return the number of entries or elements as an IR integer. |
 | `empty? collection` | Return whether the collection is empty. |
-| `contains? collection key` | Test map-key presence or set-element membership. |
-| `remove collection key` | Return a collection without the key or element. A missing key or element leaves its contents unchanged. |
+| `contains? key collection` | Test map-key presence or set-element membership. |
+| `remove key collection` | Return a collection without the key or element. A missing key or element leaves its contents unchanged. |
 | `clear collection` | Return an empty collection of the same kind. |
 
 ### Map functions
 
 | Function | Behavior |
 | --- | --- |
-| `get map key` | Return the associated IR value, or `Void` if absent. Use `contains?` to distinguish an absent entry from a stored `Void`. |
-| `put map key value` | Return a map with the entry inserted or its existing value replaced. |
+| `get key map` | Return the associated IR value, or `Void` if absent. Use `contains?` to distinguish an absent entry from a stored `Void`. |
+| `put key value map` | Return a map with the entry inserted or its existing value replaced. |
 | `keys map` | Return an IR list of keys. |
 | `values map` | Return an IR list of values. |
 | `entries map` | Return an IR list of two-element key/value lists. |
-| `merge left right` | Return a map containing both maps' entries; the right map wins on equal keys. |
+| `merge entries collection` | Return a map containing both maps' entries; incoming entries win on equal keys. |
 
 ### Set functions
 
 | Function | Behavior |
 | --- | --- |
-| `add set value` | Return a set including the value. Adding an equal existing element leaves its contents unchanged. |
+| `add value set` | Return a set including the value. Adding an equal existing element leaves its contents unchanged. |
 | `elements set` | Return an IR list of elements. |
-| `union left right` | Return a set containing elements from either set. |
-| `intersection left right` | Return a set containing elements present in both sets. |
-| `difference left right` | Return a set containing elements in the left set that are absent from the right set. |
-| `subset? left right` | Return whether every element of the left set is present in the right set. |
+| `union elements collection` | Return a set containing elements from either set. |
+| `intersection elements collection` | Return a set containing elements present in both sets. |
+| `difference exclusions collection` | Return a set containing elements in the collection that are absent from exclusions. |
+| `subset? candidate collection` | Return whether every element of the candidate set is present in the collection. |
 
 ### Operation semantics
 
@@ -63,14 +63,25 @@ With the module exports and builtins in scope:
 
 ```clojure
 (def calls empty-map)
-(def updated (put calls 42 (:caller "Alice")))
-(get updated 42)       ;; (:caller "Alice")
+(def updated (put 42 (:caller "Alice") calls))
+(get 42 updated)       ;; (:caller "Alice")
 (size calls)           ;; 0: the original map is unchanged
 (def active (set-from-list (quote (42 43 42))))
 (size active)          ;; 2
-(contains? active 42)  ;; true
-(remove active 42)     ;; a new native set containing 43
+(contains? 42 active)  ;; true
+(remove 42 active)     ;; a new native set containing 43
 ```
+
+Partial applications can be reused with different collections:
+
+```clojure
+(def find-call (get 42))
+(def register-call (put 42 (:caller "Alice")))
+(def remove-call (remove 42))
+(find-call (register-call empty-map))
+```
+
+`merge entries collection` gives incoming entries precedence. `difference exclusions collection` removes the exclusions from the final collection. `subset? candidate collection` tests whether the candidate is contained in the final collection.
 
 Arguments follow ordinary evaluation rules. Quote symbols and lists when using them as literal data keys. Operations do not evaluate stored keys or values again.
 
@@ -88,10 +99,12 @@ The native wrappers themselves retain the existing opaque native-value equality 
 
 ## Dart implementation
 
+Dart exports the emptiness predicate as `empty-collection? collection`.
+
 Dart wraps `IMap<Ir, Ir>` and `ISet<Ir>` from `fast_immutable_collections` in `IrNativeValue`. `empty-map` and `empty-set` are `IrEvaluable` values; `map-from-list` and `set-from-list` are ordinary native functions. Updates return new immutable collections.
 
 The public module entry point is `package:glue/lib/collections.dart`. `package:glue/src/lib/collections/value.dart` contains the `CollectionMap` and `CollectionSet` aliases and typed wrapping/extraction helpers. Each operation has its own file under `src/lib/collections`, with explicit native-function currying.
 
 Keys use Dart IR `==` and `hashCode`. Structural values compare by their contents; callable values use identity; native values follow the wrapped Dart value's equality. These are Dart's existing rules and do not need to match Haskell's opaque-value behavior.
 
-The Dart collection tests include seven reproducible randomized properties with 100 cases each, covering immutable updates, map and set round trips, merge precedence, set algebra, and structural key equality/hashing. Additional cases exercise empty evaluable constructors, native keys, `Void`, signed zero, and input errors.
+The Dart collection tests include eight reproducible randomized properties with 100 cases each, covering immutable updates, map and set round trips, merge precedence, set algebra, and structural key equality/hashing. Additional cases exercise empty evaluable constructors, native keys, `Void`, signed zero, and input errors.

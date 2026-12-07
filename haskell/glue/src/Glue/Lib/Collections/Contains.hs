@@ -10,8 +10,8 @@ contains :: IR Eval
 contains = NativeFunc containsImpl
 
 containsImpl :: IR Eval -> Eval (IR Eval)
-containsImpl collection = pure $ NativeFunc (containsWith collection)
+containsImpl key = pure $ NativeFunc (containsWith key)
 
 containsWith :: IR Eval -> IR Eval -> Eval (IR Eval)
-containsWith collection key =
+containsWith key collection =
     shared (pure . Bool . HM.member key) (pure . Bool . HS.member key) collection

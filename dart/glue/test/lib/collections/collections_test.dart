@@ -25,6 +25,11 @@ Ir call(String name, List<Ir> args) => run(
   ]),
 );
 
+Ir invoke(Ir function, List<Ir> args) => runEvalSimple(
+  apply(function, args.map((arg) => IrList([IrSymbol('quote'), arg])).toList()),
+  collectionEnv,
+).match((error) => throw StateError('$error'), (result) => result.$1);
+
 Ir makeMap(List<(Ir, Ir)> entries) => call('map-from-list', [
   IrList(entries.map((entry) => IrList([entry.$1, entry.$2])).toList()),
 ]);
@@ -100,14 +105,59 @@ void main() {
       expect(extractSet(emptyCollection('empty-set')), CollectionSet());
     });
 
+    property('partial applications can be reused across collections', (random) {
+      final k = key(random);
+      final v = key(random);
+      final emptyMap = emptyCollection('empty-map');
+      final emptySet = emptyCollection('empty-set');
+      final putKey = call('put', [k]);
+      final putValue = invoke(putKey, [v]);
+      final getKey = call('get', [k]);
+      final hasKey = call('contains?', [k]);
+      final removeKey = call('remove', [k]);
+      final addKey = call('add', [k]);
+      final first = invoke(putValue, [emptyMap]);
+      final second = invoke(putValue, [first]);
+      final set = invoke(addKey, [emptySet]);
+      expect(invoke(getKey, [second]), v);
+      expect(invoke(hasKey, [set]), IrBool(true));
+      expect(invoke(hasKey, [emptyMap]), IrBool(false));
+      for (final c in [
+        emptyMap,
+        emptySet,
+        invoke(removeKey, [first]),
+        invoke(removeKey, [set]),
+      ]) {
+        expect(call('size', [c]), IrInteger(0));
+      }
+    });
+
+    test(
+      'partially applies incoming maps and exclusions before the target',
+      () {
+        final incoming = makeMap([(IrInteger(1), IrString('new'))]);
+        final target = makeMap([
+          (IrInteger(1), IrString('old')),
+          (IrInteger(2), IrString('keep')),
+        ]);
+        final merged = invoke(call('merge', [incoming]), [target]);
+        expect(call('get', [IrInteger(1), merged]), IrString('new'));
+        expect(call('get', [IrInteger(2), merged]), IrString('keep'));
+        final exclusions = makeSet([IrInteger(1)]);
+        final set = makeSet([IrInteger(1), IrInteger(2)]);
+        final remaining = invoke(call('difference', [exclusions]), [set]);
+        expect(call('elements', [remaining]), IrList([IrInteger(2)]));
+      },
+    );
+
     property('put/get/remove preserve the original map', (random) {
       final k = key(random);
       final v = key(random);
       final original = emptyCollection('empty-map');
-      final updated = call('put', [original, k, v]);
-      final removed = call('remove', [updated, k]);
-      expect(call('get', [updated, copyKey(k)]), v);
-      expect(call('contains?', [updated, k]), IrBool(true));
+      final updated = call('put', [k, v, original]);
+      final removed = call('remove', [k, updated]);
+      expect(call('get', [copyKey(k), updated]), v);
+      expect(call('contains?', [k, updated]), IrBool(true));
       expect(call('size', [original]), IrInteger(0));
       expect(call('size', [removed]), IrInteger(0));
       expect(call('size', [emptyCollection('empty-map')]), IrInteger(0));
@@ -121,11 +171,11 @@ void main() {
       final rebuilt = call('map-from-list', [
         call('entries', [m]),
       ]);
-      expect(call('get', [rebuilt, k]), last);
+      expect(call('get', [k, rebuilt]), last);
       expect(call('size', [rebuilt]), IrInteger(1));
     });
 
-    property('merge combines entries and gives the right map precedence', (
+    property('merge combines entries and gives the incoming map precedence', (
       random,
     ) {
       final k = key(random);
@@ -133,10 +183,10 @@ void main() {
       final b = key(random);
       final left = makeMap([(k, a)]);
       final right = makeMap([(k, b), (IrString('right-only'), b)]);
-      final merged = call('merge', [left, right]);
-      expect(call('get', [merged, k]), b);
-      expect(call('get', [merged, IrString('right-only')]), b);
-      expect(call('get', [left, k]), a);
+      final merged = call('merge', [right, left]);
+      expect(call('get', [k, merged]), b);
+      expect(call('get', [IrString('right-only'), merged]), b);
+      expect(call('get', [k, left]), a);
     });
 
     property('set add is idempotent and updates preserve earlier values', (
@@ -144,10 +194,10 @@ void main() {
     ) {
       final k = key(random);
       final original = emptyCollection('empty-set');
-      final added = call('add', [original, k]);
-      final again = call('add', [added, copyKey(k)]);
-      final removed = call('remove', [again, k]);
-      expect(call('contains?', [again, k]), IrBool(true));
+      final added = call('add', [k, original]);
+      final again = call('add', [copyKey(k), added]);
+      final removed = call('remove', [k, again]);
+      expect(call('contains?', [k, again]), IrBool(true));
       expect(call('size', [again]), IrInteger(1));
       expect(call('size', [removed]), IrInteger(0));
       expect(call('size', [original]), IrInteger(0));
@@ -170,7 +220,9 @@ void main() {
         ('intersection', xs.intersection(ys)),
         ('difference', xs.difference(ys)),
       ]) {
-        final actual = extractSet(call(name, [a, b]))!;
+        final actual = extractSet(
+          call(name, name == 'difference' ? [b, a] : [a, b]),
+        )!;
         expect(actual.toSet(), expected.map(IrInteger.new).toSet());
       }
       expect(call('subset?', [a, b]), IrBool(ys.containsAll(xs)));
@@ -194,8 +246,8 @@ void main() {
       expect(copy.hashCode, k.hashCode);
       expect(
         call('get', [
-          makeMap([(k, IrInteger(42))]),
           copy,
+          makeMap([(k, IrInteger(42))]),
         ]),
         IrInteger(42),
       );
@@ -205,21 +257,21 @@ void main() {
       const v = IrVoid();
       final m = makeMap([(v, v)]);
       final s = makeSet([v]);
-      expect(call('contains?', [m, v]), IrBool(true));
-      expect(call('contains?', [m, IrInteger(99)]), IrBool(false));
-      expect(call('get', [m, IrInteger(99)]), v);
+      expect(call('contains?', [v, m]), IrBool(true));
+      expect(call('contains?', [IrInteger(99), m]), IrBool(false));
+      expect(call('get', [IrInteger(99), m]), v);
       expect(call('keys', [m]), IrList([v]));
       expect(call('values', [m]), IrList([v]));
       expect(call('elements', [s]), IrList([v]));
       for (final c in [m, s]) {
         expect(
           call('size', [
-            call('remove', [c, IrInteger(99)]),
+            call('remove', [IrInteger(99), c]),
           ]),
           IrInteger(1),
         );
         expect(
-          call('empty?', [
+          call('empty-collection?', [
             call('clear', [c]),
           ]),
           IrBool(true),
@@ -239,23 +291,23 @@ void main() {
       for (final k in keys) {
         expect(
           call('get', [
-            makeMap([(k, IrInteger(1))]),
             k,
+            makeMap([(k, IrInteger(1))]),
           ]),
           IrInteger(1),
         );
         expect(
           call('contains?', [
-            makeSet([k]),
             k,
+            makeSet([k]),
           ]),
           IrBool(true),
         );
       }
       expect(
         call('contains?', [
-          makeSet([keys.first]),
           IrNativeValue(hostValue(42)),
+          makeSet([keys.first]),
         ]),
         IrBool(true),
       );
@@ -286,10 +338,10 @@ void main() {
       }
       rejects('map-from-list', [const IrVoid()]);
       rejects('set-from-list', [const IrVoid()]);
-      rejects('get', [s, const IrVoid()]);
-      rejects('add', [m, const IrVoid()]);
+      rejects('get', [const IrVoid(), s]);
+      rejects('add', [const IrVoid(), m]);
       rejects('union', [s, m]);
-      rejects('merge', [m, s]);
+      rejects('merge', [s, m]);
       rejects('size', [IrNativeValue(hostValue(42))]);
     });
   });

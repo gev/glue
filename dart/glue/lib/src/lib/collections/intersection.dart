@@ -4,12 +4,14 @@ import 'package:glue/src/lib/collections/value.dart';
 
 final Ir intersection = IrNativeFunc(intersectionImpl);
 
-Eval<Ir> intersectionImpl(Ir collection) =>
-    Eval.pure(IrNativeFunc(intersectionWith(collection)));
+Eval<Ir> intersectionImpl(Ir elements) =>
+    Eval.pure(IrNativeFunc(intersectionWith(elements)));
 
-Eval<Ir> Function(Ir) intersectionWith(Ir collection) =>
-    (Ir key) => withSet(
-      collection,
-      (left) =>
-          withSet(key, (right) => Eval.pure(wrapSet(left.intersection(right)))),
+Eval<Ir> Function(Ir) intersectionWith(Ir elements) =>
+    (Ir collection) => withSet(
+      elements,
+      (incoming) => withSet(
+        collection,
+        (target) => Eval.pure(wrapSet(target.intersection(incoming))),
+      ),
     );

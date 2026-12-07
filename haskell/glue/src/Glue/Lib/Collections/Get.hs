@@ -9,7 +9,7 @@ get :: IR Eval
 get = NativeFunc getImpl
 
 getImpl :: IR Eval -> Eval (IR Eval)
-getImpl collection = pure $ NativeFunc (getWith collection)
+getImpl key = pure $ NativeFunc (getWith key)
 
 getWith :: IR Eval -> IR Eval -> Eval (IR Eval)
-getWith collection key = withMap collection $ pure . HM.lookupDefault Void key
+getWith key collection = withMap collection $ pure . HM.lookupDefault Void key

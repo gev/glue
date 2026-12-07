@@ -28,7 +28,10 @@ instance Arbitrary Key where
 call :: Text -> [IR Eval] -> IO (IR Eval)
 call name args = case lookup name collections.definitions of
     Nothing -> fail $ "Missing export: " <> show name
-    Just f -> runEvalSimple (apply f (fmap (\x -> List [Symbol "quote",x]) args)) [M.singleton "quote" quote] >>= either (fail . show) (pure . fst)
+    Just f -> invoke f args
+
+invoke :: IR Eval -> [IR Eval] -> IO (IR Eval)
+invoke f args = runEvalSimple (apply f (fmap (\x -> List [Symbol "quote", x]) args)) [M.singleton "quote" quote] >>= either (fail . show) (pure . fst)
 
 reject :: Text -> [IR Eval] -> Expectation
 reject name args = case lookup name collections.definitions of
@@ -71,8 +74,8 @@ spec = describe "ffi.collections" do
     prop "evaluating constructors again yields empty collections after updates" $ \(Key key) -> ioProperty do
         s <- emptyCollection "empty-set"
         m <- emptyCollection "empty-map"
-        _ <- call "add" [s,key]
-        _ <- call "put" [m,key,Integer 1]
+        _ <- call "add" [key, s]
+        _ <- call "put" [key, Integer 1, m]
         freshSet <- emptyCollection "empty-set"
         freshMap <- emptyCollection "empty-map"
         pure $ extractSet freshSet == Just HS.empty && extractMap freshMap == Just HM.empty
@@ -82,11 +85,42 @@ spec = describe "ffi.collections" do
         case result of
             Left err -> expectationFailure $ show err
             Right (value,_) -> value `shouldBe` Integer 2
+    prop "partial applications can be reused across collections" $ \(Key key) (Key value) -> ioProperty do
+        emptyMap <- emptyCollection "empty-map"
+        emptySet <- emptyCollection "empty-set"
+        putKey <- call "put" [key]
+        putValue <- invoke putKey [value]
+        getKey <- call "get" [key]
+        hasKey <- call "contains?" [key]
+        removeKey <- call "remove" [key]
+        addKey <- call "add" [key]
+        first <- invoke putValue [emptyMap]
+        second <- invoke putValue [first]
+        set <- invoke addKey [emptySet]
+        got <- invoke getKey [second]
+        member <- invoke hasKey [set]
+        absent <- invoke hasKey [emptyMap]
+        removedMap <- invoke removeKey [first]
+        removedSet <- invoke removeKey [set]
+        sizes <- traverse (\c -> call "size" [c]) [emptyMap, emptySet, removedMap, removedSet]
+        pure $ got == value && member == Bool True && absent == Bool False && sizes == replicate 4 (Integer 0)
+    it "partially applies incoming maps and exclusions before the target" do
+        incoming <- makeMap [(Integer 1, String "new")]
+        target <- makeMap [(Integer 1, String "old"), (Integer 2, String "keep")]
+        mergeIncoming <- call "merge" [incoming]
+        merged <- invoke mergeIncoming [target]
+        call "get" [Integer 1, merged] `shouldReturn` String "new"
+        call "get" [Integer 2, merged] `shouldReturn` String "keep"
+        exclusions <- makeSet [Integer 1]
+        set <- makeSet [Integer 1, Integer 2]
+        exclude <- call "difference" [exclusions]
+        remaining <- invoke exclude [set]
+        call "elements" [remaining] `shouldReturn` List [Integer 2]
     prop "map put/get and removal preserve the original map" $ \(Key k) (Key v) -> ioProperty do
         original <- emptyCollection "empty-map"
-        updated <- call "put" [original,k,v]
-        removed <- call "remove" [updated,k]
-        found <- call "get" [updated,k]
+        updated <- call "put" [k, v, original]
+        removed <- call "remove" [k, updated]
+        found <- call "get" [k, updated]
         oldSize <- call "size" [original]
         newSize <- call "size" [removed]
         pure $ found == v && oldSize == Integer 0 && newSize == Integer 0
@@ -94,30 +128,30 @@ spec = describe "ffi.collections" do
         m <- makeMap [(k,a),(k,b)]
         entries <- call "entries" [m]
         rebuilt <- call "map-from-list" [entries]
-        value <- call "get" [rebuilt,k]
+        value <- call "get" [k, rebuilt]
         size <- call "size" [rebuilt]
         pure $ value == b && size == Integer 1
-    prop "merge gives the right map precedence" $ \(Key k) (Key a) (Key b) -> ioProperty do
+    prop "merge gives the incoming map precedence" $ \(Key k) (Key a) (Key b) -> ioProperty do
         left <- makeMap [(k,a)]
         right <- makeMap [(k,b)]
-        merged <- call "merge" [left,right]
-        result <- call "get" [merged,k]
-        old <- call "get" [left,k]
+        merged <- call "merge" [right, left]
+        result <- call "get" [k, merged]
+        old <- call "get" [k, left]
         pure $ result == b && old == a
     prop "set add is idempotent and preserves the original" $ \(Key k) -> ioProperty do
         original <- emptyCollection "empty-set"
-        a <- call "add" [original,k]
-        b <- call "add" [a,k]
-        removed <- call "remove" [b,k]
+        a <- call "add" [k, original]
+        b <- call "add" [k, a]
+        removed <- call "remove" [k, b]
         sizes <- traverse (\c -> call "size" [c]) [original,a,b,removed]
-        member <- call "contains?" [b,k]
+        member <- call "contains?" [k, b]
         pure $ sizes == fmap Integer [0,1,1,0] && member == Bool True
     prop "set algebra matches the integer reference model" $ \(xs :: [Int]) (ys :: [Int]) -> ioProperty do
         a <- makeSet $ fmap Integer xs
         b <- makeSet $ fmap Integer ys
         u <- call "union" [a,b]
         i <- call "intersection" [a,b]
-        d <- call "difference" [a,b]
+        d <- call "difference" [b, a]
         sub <- call "subset?" [a,b]
         let x = HS.fromList $ fmap Integer xs
             y = HS.fromList $ fmap Integer ys
@@ -125,7 +159,7 @@ spec = describe "ffi.collections" do
     prop "equal reconstructed keys hash equally and retrieve the same entry" $ \(Key k) salt -> ioProperty do
         let copy = rebuild k
         m <- makeMap [(k,Integer 42)]
-        found <- call "get" [m,copy]
+        found <- call "get" [copy, m]
         pure $ k == copy && hashWithSalt salt k == hashWithSalt salt copy && found == Integer 42
     it "hashes equal dotted symbols and signed zeros identically" do
         let pairs = [(Float 0, Float (-0)), (DottedSymbol "a.b" ["a","b"], DottedSymbol "a.b" [])] :: [(IR Eval,IR Eval)]
@@ -139,9 +173,9 @@ spec = describe "ffi.collections" do
         s <- makeSet [Void]
         extractMap m `shouldBe` Just (HM.singleton Void Void)
         extractSet s `shouldBe` Just (HS.singleton Void)
-        call "contains?" [m,Void] `shouldReturn` Bool True
-        call "contains?" [m,Integer 9] `shouldReturn` Bool False
-        call "get" [m,Integer 9] `shouldReturn` Void
+        call "contains?" [Void, m] `shouldReturn` Bool True
+        call "contains?" [Integer 9, m] `shouldReturn` Bool False
+        call "get" [Integer 9, m] `shouldReturn` Void
         call "keys" [m] `shouldReturn` List [Void]
         call "values" [m] `shouldReturn` List [Void]
         call "elements" [s] `shouldReturn` List [Void]
@@ -156,8 +190,8 @@ spec = describe "ffi.collections" do
             s <- makeSet [k]
             call "size" [m] `shouldReturn` Integer 1
             call "size" [s] `shouldReturn` Integer 1
-            call "contains?" [m,k] `shouldReturn` Bool False
-            call "contains?" [s,k] `shouldReturn` Bool False) keys
+            call "contains?" [k, m] `shouldReturn` Bool False
+            call "contains?" [k, s] `shouldReturn` Bool False) keys
     it "rejects malformed entries and wrong collection kinds" do
         s <- makeSet []
         m <- makeMap []
@@ -165,8 +199,8 @@ spec = describe "ffi.collections" do
         reject "map-from-list" [List [List [Integer 1,Integer 2,Integer 3]]]
         reject "map-from-list" [Void]
         reject "set-from-list" [Void]
-        reject "get" [s,Void]
-        reject "add" [m,Void]
+        reject "get" [Void, s]
+        reject "add" [Void, m]
         reject "union" [s,m]
-        reject "merge" [m,s]
+        reject "merge" [s, m]
         reject "size" [NativeValue $ hostValue (42 :: Int)]

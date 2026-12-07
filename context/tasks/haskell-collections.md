@@ -20,7 +20,7 @@ Implement a Haskell collections module providing immutable maps and sets for run
 
 ## Collection functions
 
-Arguments below are written in application order. Functions with multiple arguments use the existing native-function currying convention. Collection arguments come first.
+Arguments below are written in application order. Functions with multiple arguments use the existing native-function currying convention. The collection being queried or transformed comes last, allowing partial application of keys, values, and incoming collections.
 
 ### Constructors
 
@@ -37,31 +37,31 @@ Arguments below are written in application order. Functions with multiple argume
 | --- | --- |
 | `size collection` | Return the number of entries or elements as an IR integer. |
 | `empty? collection` | Return whether the collection is empty. |
-| `contains? collection key` | Test map-key presence or set-element membership. |
-| `remove collection key` | Return a collection without the key or element. A missing key or element leaves its contents unchanged. |
+| `contains? key collection` | Test map-key presence or set-element membership. |
+| `remove key collection` | Return a collection without the key or element. A missing key or element leaves its contents unchanged. |
 | `clear collection` | Return an empty collection of the same kind. |
 
 ### Map functions
 
 | Function | Behavior |
 | --- | --- |
-| `get map key` | Return the associated IR value, or `Void` if absent. Use `contains?` to distinguish an absent entry from a stored `Void`. |
-| `put map key value` | Return a map with the entry inserted or its existing value replaced. |
+| `get key map` | Return the associated IR value, or `Void` if absent. Use `contains?` to distinguish an absent entry from a stored `Void`. |
+| `put key value map` | Return a map with the entry inserted or its existing value replaced. |
 | `keys map` | Return an IR list of keys. |
 | `values map` | Return an IR list of values. |
 | `entries map` | Return an IR list of two-element key/value lists. |
-| `merge left right` | Return a map containing both maps' entries; the right map wins on equal keys. |
+| `merge entries collection` | Return a map containing both maps' entries; incoming entries win on equal keys. |
 
 ### Set functions
 
 | Function | Behavior |
 | --- | --- |
-| `add set value` | Return a set including the value. Adding an equal existing element leaves its contents unchanged. |
+| `add value set` | Return a set including the value. Adding an equal existing element leaves its contents unchanged. |
 | `elements set` | Return an IR list of elements. |
-| `union left right` | Return a set containing elements from either set. |
-| `intersection left right` | Return a set containing elements present in both sets. |
-| `difference left right` | Return a set containing elements in the left set that are absent from the right set. |
-| `subset? left right` | Return whether every element of the left set is present in the right set. |
+| `union elements collection` | Return a set containing elements from either set. |
+| `intersection elements collection` | Return a set containing elements present in both sets. |
+| `difference exclusions collection` | Return a set containing elements in the collection that are absent from exclusions. |
+| `subset? candidate collection` | Return whether every element of the candidate set is present in the collection. |
 
 ### Operation semantics
 
@@ -97,5 +97,5 @@ This task covers the Haskell module, its native collection constructors, and the
 
 - Module: [Glue.Lib.Collections](../../haskell/glue/src/Glue/Lib/Collections.hs).
 - Usage and equality limitations: [Haskell collections](../../spec/standard-library/collections.md).
-- Tests: [CollectionsSpec](../../haskell/glue/test/Glue/Lib/CollectionsSpec.hs), including seven QuickCheck properties (100 cases each) and six integration/edge-case examples.
-- Full Haskell suite: 518 examples, zero failures. Cabal's post-test summary write was denied outside the workspace; running the built test executable directly also passed with exit status zero.
+- Tests: [CollectionsSpec](../../haskell/glue/test/Glue/Lib/CollectionsSpec.hs), including eight QuickCheck properties (100 cases each) and seven integration/edge-case examples.
+- Full Haskell suite: 520 examples, zero failures. Cabal's post-test summary write was denied outside the workspace; running the built test executable directly also passed with exit status zero.

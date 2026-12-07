@@ -4,12 +4,14 @@ import 'package:glue/src/lib/collections/value.dart';
 
 final Ir difference = IrNativeFunc(differenceImpl);
 
-Eval<Ir> differenceImpl(Ir collection) =>
-    Eval.pure(IrNativeFunc(differenceWith(collection)));
+Eval<Ir> differenceImpl(Ir exclusions) =>
+    Eval.pure(IrNativeFunc(differenceWith(exclusions)));
 
-Eval<Ir> Function(Ir) differenceWith(Ir collection) =>
-    (Ir key) => withSet(
-      collection,
-      (left) =>
-          withSet(key, (right) => Eval.pure(wrapSet(left.difference(right)))),
+Eval<Ir> Function(Ir) differenceWith(Ir exclusions) =>
+    (Ir collection) => withSet(
+      exclusions,
+      (incoming) => withSet(
+        collection,
+        (target) => Eval.pure(wrapSet(target.difference(incoming))),
+      ),
     );
