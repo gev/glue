@@ -27,7 +27,7 @@ final ModuleInfo collectionsModule = nativeModule('ffi.collections', [
   ('set-from-list', setFromList),
   ('map-from-list', mapFromList),
   ('size', size),
-  ('empty?', empty),
+  ('empty-collection?', empty),
   ('contains?', contains),
   ('remove', remove),
   ('clear', clear),
