@@ -29,7 +29,7 @@ final ModuleInfo collectionsModule = nativeModule('ffi.collections', [
   ('size', size),
   ('empty-collection?', empty),
   ('contains?', contains),
-  ('remove', remove),
+  ('delete', remove),
   ('clear', clear),
   ('get', get),
   ('put', put),
