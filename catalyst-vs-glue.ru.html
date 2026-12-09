@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Catalyst vs Glue — сравнение архитектур Nubank Catalyst и Glue.">
+  <title>Catalyst vs Glue</title>
+  <style>
+    :root {
+      --bg: #070a11;
+      --bg2: #0b0f18;
+      --panel: #121826;
+      --panel-2: #171f31;
+      --line: #283248;
+      --text: #eef2fb;
+      --muted: #aab5c9;
+      --muted-2: #7f8ba3;
+      --purple: #c7a7ff;
+      --green: #79edc0;
+      --amber: #f5ca82;
+      --blue: #8cb6ff;
+      --shadow: 0 20px 70px rgba(0, 0, 0, .35);
+      --radius: 22px;
+      --max: 1200px;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 8% -10%, rgba(148, 87, 255, .14), transparent 55%),
+        radial-gradient(1000px 500px at 100% 20%, rgba(74, 218, 164, .11), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none
+    }
+
+    a:hover {
+      text-decoration: underline
+    }
+
+    button {
+      font: inherit
+    }
+
+    img,
+    svg {
+      max-width: 100%
+    }
+
+    ::selection {
+      background: rgba(121, 237, 192, .25)
+    }
+
+    .container {
+      width: min(calc(100% - 32px), var(--max));
+      margin: 0 auto
+    }
+
+    .section {
+      padding: 88px 0;
+      position: relative
+    }
+
+    .section+.section {
+      border-top: 1px solid rgba(255, 255, 255, .04)
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--green), transparent)
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0
+    }
+
+    h1 {
+      font-size: clamp(44px, 9vw, 94px);
+      line-height: .98;
+      letter-spacing: -.05em;
+      font-weight: 820
+    }
+
+    h2 {
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1.03;
+      letter-spacing: -.04em;
+      font-weight: 780;
+      margin-bottom: 18px
+    }
+
+    h3 {
+      font-size: clamp(22px, 3vw, 28px);
+      line-height: 1.12;
+      letter-spacing: -.02em;
+      font-weight: 740
+    }
+
+    p {
+      font-size: 18px;
+      line-height: 1.65;
+      color: var(--muted)
+    }
+
+    .lead {
+      font-size: clamp(18px, 2.1vw, 24px);
+      max-width: 860px
+    }
+
+    .kicker {
+      font-size: clamp(18px, 2.2vw, 28px);
+      color: var(--text);
+      line-height: 1.35
+    }
+
+    .purple {
+      color: var(--purple)
+    }
+
+    .green {
+      color: var(--green)
+    }
+
+    .amber {
+      color: var(--amber)
+    }
+
+    .strong {
+      color: var(--text);
+      font-weight: 700
+    }
+
+    .small {
+      font-size: 14px;
+      color: var(--muted-2);
+      line-height: 1.55
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 26px
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .02), rgba(255, 255, 255, .01));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel.soft {
+      box-shadow: none;
+      background: rgba(255, 255, 255, .02)
+    }
+
+    .panel.purple-top {
+      border-top: 3px solid var(--purple)
+    }
+
+    .panel.green-top {
+      border-top: 3px solid var(--green)
+    }
+
+    .hero {
+      padding: 32px 0 72px;
+      min-height: 100svh;
+      display: flex;
+      align-items: center
+    }
+
+    .hero-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 11, 18, .62);
+      border-bottom: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    .hero-nav .inner {
+      width: min(calc(100% - 28px), var(--max));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: -.03em;
+      font-size: 16px;
+      color: var(--text)
+    }
+
+    .brand span {
+      color: var(--muted)
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      color: var(--muted);
+      text-decoration: none
+    }
+
+    .nav-links a:hover {
+      color: var(--text)
+    }
+
+    .hero-wrap {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 32px;
+      align-items: center
+    }
+
+    .hero-copy .eyebrow {
+      margin-top: 10px
+    }
+
+    .hero-copy p {
+      margin-top: 22px
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 46px;
+      border-radius: 999px;
+      padding: 0 18px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(199, 167, 255, .18), rgba(121, 237, 192, .16));
+      border-color: #51607a
+    }
+
+    .btn:hover {
+      text-decoration: none;
+      transform: translateY(-1px)
+    }
+
+    .hero-card {
+      padding: 28px;
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(199, 167, 255, .14), transparent 38%),
+        radial-gradient(circle at 100% 100%, rgba(121, 237, 192, .10), transparent 42%),
+        rgba(18, 24, 38, .9);
+      box-shadow: var(--shadow)
+    }
+
+    .hero-points {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px
+    }
+
+    .hero-point {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start
+    }
+
+    .hero-point::before {
+      content: "◆";
+      color: var(--green);
+      font-size: 12px;
+      margin-top: 7px
+    }
+
+    .mini-stat {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px
+    }
+
+    .mini-stat .cell {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid rgba(255, 255, 255, .05)
+    }
+
+    .mini-stat b {
+      display: block;
+      font-size: 24px;
+      letter-spacing: -.04em;
+      margin-bottom: 5px
+    }
+
+    .mini-stat span {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .quote {
+      margin-top: 24px;
+      padding: 20px 22px;
+      border-left: 3px solid var(--green);
+      border-radius: 0 16px 16px 0;
+      background: rgba(121, 237, 192, .06);
+      color: #e6f5ef;
+      font-size: 21px;
+      line-height: 1.45
+    }
+
+    .compare-intro {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 26px
+    }
+
+    .label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.7px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 12px
+    }
+
+    .label .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .02);
+      color: #d7deea;
+      font-size: 13px;
+      font-weight: 650
+    }
+
+    .diagram-box {
+      display: grid;
+      gap: 16px;
+      margin-top: 24px
+    }
+
+    .diagram-card {
+      padding: 24px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .025), rgba(255, 255, 255, .015));
+      border: 1px solid var(--line)
+    }
+
+    .table-wrap {
+      margin-top: 20px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .02)
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px
+    }
+
+    th,
+    td {
+      padding: 16px 18px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      vertical-align: top
+    }
+
+    th {
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    td:first-child {
+      width: 28%;
+      color: #c2cad9;
+      font-weight: 600
+    }
+
+    td:nth-child(2) {
+      color: #eadfff
+    }
+
+    td:nth-child(3) {
+      color: #d4f9e7
+    }
+
+    tr:last-child td {
+      border-bottom: none
+    }
+
+    tr:nth-child(even) td {
+      background: rgba(255, 255, 255, .014)
+    }
+
+    .code-block {
+      margin-top: 18px;
+      background: #090d15;
+      border: 1px solid var(--line);
+      color: #deebfa;
+      border-radius: 20px;
+      padding: 22px;
+      font: 16px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+      overflow: auto
+    }
+
+    .code-block .comment {
+      color: #7b879c
+    }
+
+    .code-block .kw {
+      color: var(--purple)
+    }
+
+    .code-block .val {
+      color: var(--green)
+    }
+
+    .dual-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 24px
+    }
+
+    .list {
+      display: grid;
+      gap: 14px;
+      margin-top: 14px
+    }
+
+    .item {
+      display: flex;
+      gap: 12px;
+      font-size: 17px;
+      color: #d3dceb;
+      line-height: 1.55
+    }
+
+    .item::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      transform: rotate(45deg);
+      flex: none;
+      margin-top: 9px;
+      border: 1px solid var(--green)
+    }
+
+    .purple-top .item::before {
+      border-color: var(--purple)
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 24px
+    }
+
+    .metric {
+      padding: 22px;
+      border-radius: 20px;
+      background: rgba(199, 167, 255, .06);
+      border: 1px solid var(--line)
+    }
+
+    .metric b {
+      display: block;
+      font-size: 42px;
+      line-height: 1;
+      margin-bottom: 10px;
+      color: var(--purple);
+      letter-spacing: -.05em
+    }
+
+    .metric p {
+      font-size: 16px;
+      line-height: 1.45
+    }
+
+    .risk-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 22px
+    }
+
+    .risk {
+      padding: 22px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .025)
+    }
+
+    .risk span {
+      display: block;
+      color: var(--amber);
+      font-size: 12px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-weight: 800
+    }
+
+    .risk b {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 8px
+    }
+
+    .risk p {
+      font-size: 16px;
+      line-height: 1.5
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-top: 22px
+    }
+
+    .resource {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #0c111b;
+      font: 14px ui-monospace, monospace;
+      margin-top: 10px
+    }
+
+    .resource b {
+      color: var(--green)
+    }
+
+    .device {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 18px;
+      background: #0b1019;
+      border: 1px solid #33405c
+    }
+
+    .device-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .reading {
+      font-size: 44px;
+      line-height: 1;
+      margin: 10px 0 6px;
+      letter-spacing: -.05em;
+      font-weight: 800;
+      color: var(--green)
+    }
+
+    .state {
+      font-size: 22px;
+      font-weight: 760
+    }
+
+    .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px
+    }
+
+    .demo-buttons button {
+      cursor: pointer;
+      border-radius: 12px;
+      border: 1px solid #40506d;
+      background: #1f293a;
+      color: var(--text);
+      padding: 10px 14px
+    }
+
+    .demo-buttons button:hover {
+      background: #2b3951
+    }
+
+    .demo-log {
+      margin-top: 14px;
+      min-height: 72px;
+      border-radius: 14px;
+      background: #080d15;
+      border: 1px solid rgba(255, 255, 255, .06);
+      padding: 14px;
+      font: 14px/1.5 ui-monospace, monospace;
+      color: var(--green);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere
+    }
+
+    .pulse {
+      animation: pulse .7s ease-out
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(121, 237, 192, .45)
+      }
+
+      100% {
+        box-shadow: 0 0 0 18px rgba(121, 237, 192, 0)
+      }
+    }
+
+    .browser-analogy {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px
+    }
+
+    .analogy {
+      padding: 24px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .02)
+    }
+
+    .analogy .row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      padding: 10px 0;
+      align-items: center;
+      border-bottom: 1px dashed rgba(255, 255, 255, .08)
+    }
+
+    .analogy .row:last-child {
+      border-bottom: none
+    }
+
+    .analogy .left {
+      color: #d4dbe8
+    }
+
+    .analogy .arrow {
+      color: var(--muted-2)
+    }
+
+    .analogy .right {
+      color: var(--green)
+    }
+
+    .closing {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 24px
+    }
+
+    .big-callout {
+      margin-top: 24px;
+      padding: 26px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(199, 167, 255, .12), rgba(121, 237, 192, .10));
+      border: 1px solid rgba(255, 255, 255, .08);
+      font-size: 28px;
+      line-height: 1.3;
+      font-weight: 760;
+      letter-spacing: -.03em
+    }
+
+    .sources {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 22px
+    }
+
+    .source {
+      padding: 24px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .02)
+    }
+
+    .source b {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 10px
+    }
+
+    .source p {
+      font-size: 16px;
+      margin-bottom: 12px
+    }
+
+    footer {
+      padding: 26px 0 52px;
+      color: var(--muted-2)
+    }
+
+    footer .container {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(255, 255, 255, .06);
+      padding-top: 22px
+    }
+
+    .progress {
+      position: fixed;
+      inset: 0 auto auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--purple), var(--green));
+      width: 0;
+      z-index: 30
+    }
+
+    @media (max-width: 1080px) {
+
+      .hero-wrap,
+      .grid-2,
+      .compare-intro,
+      .dual-cards,
+      .browser-analogy,
+      .closing,
+      .sources {
+        grid-template-columns: 1fr
+      }
+
+      .grid-3,
+      .risk-grid,
+      .demo-grid,
+      .grid-4,
+      .metrics {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    @media (max-width: 720px) {
+      .section {
+        padding: 64px 0
+      }
+
+      p {
+        font-size: 16px
+      }
+
+      .grid-3,
+      .risk-grid,
+      .demo-grid,
+      .grid-4,
+      .metrics,
+      .mini-stat {
+        grid-template-columns: 1fr
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch
+      }
+
+      .nav-links {
+        display: none
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 24px 0 40px
+      }
+
+      .panel,
+      .hero-card,
+      .source,
+      .analogy,
+      .risk,
+      .metric,
+      .diagram-card {
+        padding: 20px
+      }
+
+      .big-callout {
+        font-size: 22px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="progress" id="progress"></div>
+  <header class="hero-nav">
+    <div class="inner">
+      <div class="brand">Catalyst <span>vs</span> Glue</div>
+      <nav class="nav-links" aria-label="Разделы">
+        <a href="#essence">Суть</a>
+        <a href="#architecture">Архитектура</a>
+        <a href="#table">Таблица</a>
+        <a href="#rpc">RPC</a>
+        <a href="#demo">Демо</a>
+        <a href="#maturity">Зрелость</a>
+        <a href="#summary">Итог</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero section" id="top">
+      <div class="container hero-wrap">
+        <div class="hero-copy">
+          <div class="eyebrow">Architecture comparison</div>
+          <h1><span class="purple">Catalyst</span><br><span style="color:#7f8aa3;font-weight:600">vs</span><br><span
+              class="green">Glue</span></h1>
+          <p class="lead">Что общего у <span class="strong">Nubank Catalyst</span> и <span class="strong">Glue</span>,
+            где Glue концептуально шире, а где Catalyst заметно опережает по подтверждённой промышленной зрелости.</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#essence">Начать с сути</a>
+            <a class="btn" href="#sources">Источники</a>
+          </div>
+          <div class="quote">Catalyst доказывает, что <span class="strong">приложение можно доставлять как
+              программу</span>. Glue идёт дальше и предлагает <span class="strong">распределённую среду
+              исполнения</span>, где язык, коммуникация и UI собираются в одну модель.</div>
+        </div>
+        <aside class="hero-card">
+          <div class="label"><span class="dot" style="color:var(--green)"></span>Кратко</div>
+          <div class="hero-points">
+            <div class="hero-point">
+              <div><span class="strong">Catalyst</span> — развитая SDUI-платформа для мобильного банка, выросшая до
+                программируемого UI.</div>
+            </div>
+            <div class="hero-point">
+              <div><span class="strong">Glue</span> — самостоятельный Lisp-подобный язык, который можно использовать и
+                для UI, и для RPC, и для автоматизации, и для IoT.</div>
+            </div>
+            <div class="hero-point">
+              <div><span class="strong">ReactHome Vision</span> интересен как пример архитектуры, где Glue становится
+                протоколом между сервером и клиентом.</div>
+            </div>
+          </div>
+          <div class="mini-stat">
+            <div class="cell"><b>SDUI</b><span>Catalyst — специализация</span></div>
+            <div class="cell"><b>Runtime</b><span>Glue — обобщение</span></div>
+            <div class="cell"><b>RPC</b><span>у Glue симметрично</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="essence">
+      <div class="container">
+        <div class="eyebrow">01 · What matters</div>
+        <h2>Главная мысль сравнения</h2>
+        <p class="lead">Проекты похожи по фундаментальной идее: <span class="strong">клиент исполняет программу,
+            полученную извне</span>. Но уровень амбиций у них разный.</p>
+        <div class="compare-intro">
+          <article class="panel purple-top">
+            <div class="label"><span class="dot" style="color:var(--purple)"></span>Catalyst</div>
+            <h3>Специализированная эволюция SDUI</h3>
+            <p style="margin-top:10px">Catalyst решает задачу динамической доставки мобильного UI и клиентской логики.
+              Архитектура выстроена вокруг банковского продукта и производственной скорости поставки изменений.</p>
+            <div class="chips">
+              <span class="chip">Clojure backend</span>
+              <span class="chip">Flutter client</span>
+              <span class="chip">JSON AST</span>
+              <span class="chip">mobile SDUI</span>
+            </div>
+          </article>
+          <article class="panel green-top">
+            <div class="label"><span class="dot" style="color:var(--green)"></span>Glue</div>
+            <h3>Язык как общий runtime и протокол</h3>
+            <p style="margin-top:10px">Glue начинает не с формата метаданных для экранов, а с полноценного языка. UI —
+              лишь одно из применений наряду с RPC, реактивным состоянием, автоматизацией и IoT.</p>
+            <div class="chips">
+              <span class="chip">Haskell + Dart</span>
+              <span class="chip">S-expressions</span>
+              <span class="chip">lexical closures</span>
+              <span class="chip">distributed runtime</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="eyebrow">02 · Architecture</div>
+        <h2>Архитектура: где они совпадают, а где расходятся</h2>
+        <p class="lead">У обоих проектов есть интерпретируемая модель интерфейса. Ключевое расхождение в том, что у Glue
+          интерпретатор и язык становятся <span class="strong">двусторонним механизмом взаимодействия</span>.</p>
+
+        <div class="diagram-box">
+          <div class="diagram-card">
+            <div class="label"><span class="dot" style="color:var(--purple)"></span>Nubank Catalyst</div>
+            <svg viewBox="0 0 1160 270" role="img" aria-label="Схема Catalyst">
+              <defs>
+                <linearGradient id="p1" x1="0" x2="1">
+                  <stop offset="0%" stop-color="#c7a7ff" stop-opacity=".26" />
+                  <stop offset="100%" stop-color="#c7a7ff" stop-opacity=".10" />
+                </linearGradient>
+              </defs>
+              <rect x="35" y="24" width="1090" height="82" rx="20" fill="url(#p1)" stroke="#8f74cb" />
+              <rect x="35" y="156" width="1090" height="82" rx="20" fill="rgba(255,255,255,.02)" stroke="#43516d" />
+              <text x="580" y="56" text-anchor="middle" fill="#eef2fb" font-size="28" font-weight="700">Clojure
+                backend</text>
+              <text x="580" y="86" text-anchor="middle" fill="#b6bfd0" font-size="18">DSL / server logic → JSON
+                AST</text>
+              <text x="580" y="188" text-anchor="middle" fill="#eef2fb" font-size="28" font-weight="700">Catalyst
+                interpreter on client</text>
+              <text x="580" y="218" text-anchor="middle" fill="#b6bfd0" font-size="18">Expressions + native functions →
+                Flutter widgets</text>
+              <path d="M580 106 V150" stroke="#a8b3c8" stroke-width="2.5" />
+              <path d="M570 139 L580 150 L590 139" fill="none" stroke="#a8b3c8" stroke-width="2.5" />
+              <text x="610" y="133" fill="#b6bfd0" font-size="16">HTTP / payload delivery</text>
+            </svg>
+          </div>
+
+          <div class="diagram-card">
+            <div class="label"><span class="dot" style="color:var(--green)"></span>Glue + Vision</div>
+            <svg viewBox="0 0 1160 420" role="img" aria-label="Схема Glue и Vision">
+              <defs>
+                <linearGradient id="g1" x1="0" x2="1">
+                  <stop offset="0%" stop-color="#79edc0" stop-opacity=".22" />
+                  <stop offset="100%" stop-color="#79edc0" stop-opacity=".08" />
+                </linearGradient>
+              </defs>
+              <rect x="35" y="24" width="1090" height="88" rx="20" fill="url(#g1)" stroke="#5bb58f" />
+              <rect x="35" y="168" width="1090" height="82" rx="20" fill="url(#g1)" stroke="#5bb58f" />
+              <rect x="35" y="306" width="520" height="76" rx="18" fill="rgba(255,255,255,.02)" stroke="#43516d" />
+              <rect x="605" y="306" width="520" height="76" rx="18" fill="rgba(255,255,255,.02)" stroke="#43516d" />
+              <text x="580" y="58" text-anchor="middle" fill="#eef2fb" font-size="28" font-weight="700">Haskell backend
+                + Glue interpreter</text>
+              <text x="580" y="87" text-anchor="middle" fill="#b6bfd0" font-size="18">services · state · domain
+                environment</text>
+              <text x="580" y="202" text-anchor="middle" fill="#eef2fb" font-size="28" font-weight="700">Glue client
+                runtime</text>
+              <text x="580" y="230" text-anchor="middle" fill="#b6bfd0" font-size="18">interpreter + client environment
+                + native UI mapping</text>
+              <text x="295" y="350" text-anchor="middle" fill="#eef2fb" font-size="24" font-weight="700">Persistent
+                cache</text>
+              <text x="295" y="374" text-anchor="middle" fill="#b6bfd0" font-size="16">screens · data · fragments</text>
+              <text x="865" y="350" text-anchor="middle" fill="#eef2fb" font-size="24" font-weight="700">Reactive
+                resource store</text>
+              <text x="865" y="374" text-anchor="middle" fill="#b6bfd0" font-size="16">lookup · listen · put ·
+                invalidation</text>
+              <path d="M340 112 V168" stroke="#a8b3c8" stroke-width="2.5" />
+              <path d="M820 168 V112" stroke="#a8b3c8" stroke-width="2.5" />
+              <path d="M330 157 L340 168 L350 157" fill="none" stroke="#a8b3c8" stroke-width="2.5" />
+              <path d="M810 123 L820 112 L830 123" fill="none" stroke="#a8b3c8" stroke-width="2.5" />
+              <text x="579" y="142" text-anchor="middle" fill="#d4f9e7" font-size="18" font-weight="700">WebSocket /
+                Glue RPC / symmetric evaluation</text>
+              <path d="M295 250 V306" stroke="#a8b3c8" stroke-width="2.5" />
+              <path d="M865 250 V306" stroke="#a8b3c8" stroke-width="2.5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="table">
+      <div class="container">
+        <div class="eyebrow">03 · Side by side</div>
+        <h2>Сравнение по ключевым характеристикам</h2>
+        <p class="lead">Если убрать маркетинг и смотреть на инженерную суть, получается следующая картина.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Критерий</th>
+                <th>Catalyst</th>
+                <th>Glue + Vision</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Базовая идея</td>
+                <td>Scripted mobile SDUI</td>
+                <td>Distributed application runtime</td>
+              </tr>
+              <tr>
+                <td>Сервер</td>
+                <td>Clojure</td>
+                <td>Haskell</td>
+              </tr>
+              <tr>
+                <td>Клиент</td>
+                <td>Flutter</td>
+                <td>Flutter</td>
+              </tr>
+              <tr>
+                <td>Формат программы</td>
+                <td>JSON AST</td>
+                <td>S-expressions</td>
+              </tr>
+              <tr>
+                <td>Язык</td>
+                <td>Специализированная expression-модель</td>
+                <td>Самостоятельный Lisp-подобный язык</td>
+              </tr>
+              <tr>
+                <td>Функции / lambda</td>
+                <td>Да</td>
+                <td>Да, с лексическими замыканиями</td>
+              </tr>
+              <tr>
+                <td>Каррирование</td>
+                <td>Не акцентируется</td>
+                <td>Есть</td>
+              </tr>
+              <tr>
+                <td>Транспорт</td>
+                <td>Описан как доставка payload по запросу</td>
+                <td>WebSocket / двусторонний RPC</td>
+              </tr>
+              <tr>
+                <td>Remote evaluation</td>
+                <td>Сервер отправляет программу клиенту</td>
+                <td>Обе стороны могут обмениваться выражениями</td>
+              </tr>
+              <tr>
+                <td>Реактивность</td>
+                <td>Динамический UI</td>
+                <td>Ресурсная модель: data + UI fragments</td>
+              </tr>
+              <tr>
+                <td>Кэширование</td>
+                <td>Экраны и результаты доставки</td>
+                <td>Данные, экраны и фрагменты ресурсов</td>
+              </tr>
+              <tr>
+                <td>Область применения</td>
+                <td>Мобильный банкинг</td>
+                <td>UI, IoT, DSL, RPC, automation</td>
+              </tr>
+              <tr>
+                <td>Промышленная зрелость</td>
+                <td>Публично подтверждена</td>
+                <td>Концептуально сильна, но без сопоставимых публичных метрик</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small" style="margin-top:14px">Здесь сравниваются опубликованные архитектурные материалы: у Catalyst —
+          публичный доклад Nubank; у Glue — спецификация языка и исходный код, а также архитектурное описание системы,
+          использующей Glue.</p>
+      </div>
+    </section>
+
+    <section class="section" id="language">
+      <div class="container">
+        <div class="eyebrow">04 · Language model</div>
+        <h2>Почему Glue кажется шире по замыслу</h2>
+        <p class="lead">Catalyst пришёл к «языку» как к естественной эволюции декларативного UI. Glue начинает сразу с
+          языка — и потому не делит мир на отдельные форматы для UI, действий и RPC.</p>
+        <div class="grid-2" style="margin-top:22px">
+          <div class="panel purple-top">
+            <div class="label"><span class="dot" style="color:var(--purple)"></span>Catalyst</div>
+            <p>Сервер строит дерево выражений, которое описывает интерфейс и действия. Это очень сильный подход для
+              mobile SDUI, особенно там, где важны централизованный контроль и скорость доставки изменений.</p>
+            <div class="list">
+              <div class="item">Сильная связь с продуктовой платформой и design system.</div>
+              <div class="item">Прагматичная эволюция от metadata к программируемому UI.</div>
+              <div class="item">Отлично соответствует банковскому контексту.</div>
+            </div>
+          </div>
+          <div class="panel green-top">
+            <div class="label"><span class="dot" style="color:var(--green)"></span>Glue</div>
+            <p>Язык способен одинаково выражать вычисления, UI-композицию, вызовы в окружение и удалённое
+              взаимодействие. Это делает Glue похожим не только на язык интерфейса, но и на транспортную и
+              вычислительную модель.</p>
+            <div class="code-block"><span class="kw">(def</span> add (<span class="kw">lambda</span> (a b) (+ a b)))
+              <span class="kw">(def</span> increment (add <span class="val">1</span>))
+
+              (increment <span class="val">42</span>)
+
+              <span class="comment">;; та же композиционная модель может описывать и UI, и действия</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="rpc">
+      <div class="container">
+        <div class="eyebrow">05 · RPC symmetry</div>
+        <h2>Самое сильное отличие — симметричный RPC</h2>
+        <p class="lead">В Catalyst сервер формирует программу для клиента. В Glue-системе обе стороны могут использовать
+          один и тот же язык, чтобы запрашивать данные, публиковать изменения и инициировать поведение.</p>
+        <div class="dual-cards">
+          <div class="panel soft">
+            <div class="label"><span class="dot" style="color:var(--green)"></span>Client → Server</div>
+            <div class="code-block">(get 'home-screen)
+
+              (post ('inc 'counter <span class="val">1</span>))
+
+              (post ('toggle 'light-state))</div>
+          </div>
+          <div class="panel soft">
+            <div class="label"><span class="dot" style="color:var(--green)"></span>Server → Client</div>
+            <div class="code-block">(put 'counter <span class="val">42</span>)
+
+              (navigate 'home-screen)
+
+              (put 'temperature <span class="val">23</span>)</div>
+          </div>
+        </div>
+        <div class="big-callout">Glue объединяет в одну модель сразу несколько вещей: <span class="purple">формат
+            данных</span>, <span class="green">механизм RPC</span>, <span class="amber">исполняемую логику</span> и
+          <span class="strong">композицию интерфейса</span>.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="demo">
+      <div class="container">
+        <div class="eyebrow">06 · Interactive demo</div>
+        <h2>Как выглядит реактивная модель ресурсов</h2>
+        <p class="lead">Ниже — иллюстрация идеи: ресурс обновляется в store, и подписанный UI-фрагмент немедленно
+          меняется. Это <span class="strong">симуляция для объяснения концепции</span>, а не настоящий интерпретатор
+          Glue.</p>
+        <div class="demo-grid">
+          <div class="panel" id="storePanel">
+            <div class="label"><span class="dot" style="color:var(--green)"></span>Resource store</div>
+            <h3>Серверные ресурсы</h3>
+            <div class="resource" id="rTemp"><span>'temperature</span><b id="storeTemp">22</b></div>
+            <div class="resource" id="rLight"><span>'light-state</span><b id="storeLight">off</b></div>
+            <p class="small" style="margin-top:12px">Ресурсы могут быть данными, экраном или частью интерфейса.
+              Подписанные клиенты получают обновления.</p>
+          </div>
+          <div class="panel" id="devicePanel">
+            <div class="label"><span class="dot" style="color:var(--purple)"></span>Subscribed UI</div>
+            <h3>Клиентский фрагмент</h3>
+            <div class="device" id="dTemp">
+              <div class="device-top"><span>Indoor panel</span><span id="tempCount">updates: 0</span></div>
+              <div class="reading" id="tempReading">22 °C</div>
+              <div class="small">Компонент подписан на ресурс <span class="strong">temperature</span></div>
+            </div>
+            <div class="device" id="dLight">
+              <div class="device-top"><span>Light widget</span><span id="lightCount">updates: 0</span></div>
+              <div class="state" id="lightReading">○ Выключен</div>
+              <div class="small" style="margin-top:6px">Компонент подписан на ресурс <span
+                  class="strong">light-state</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="label"><span class="dot" style="color:var(--amber)"></span>Try it</div>
+            <h3>Сгенерировать событие</h3>
+            <p>Нажатия ниже имитируют <span class="strong">put</span> в ресурсный store. Слева меняется ресурс, в центре
+              — связанный UI.</p>
+            <div class="demo-buttons">
+              <button id="tempUp">Temperature +1</button>
+              <button id="tempDown">Temperature −1</button>
+              <button id="lightToggle">Toggle light</button>
+              <button id="demoReset">Reset</button>
+            </div>
+            <div class="demo-log" id="demoLog">;; ready</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="browser">
+      <div class="container">
+        <div class="eyebrow">07 · Browser analogy</div>
+        <h2>Vision скорее похож на браузер приложений</h2>
+        <p class="lead">Один из самых интересных способов объяснить ReactHome Vision — это аналогия с браузером: не
+          просто приложение, а общее клиентское окружение, которое умеет исполнять приложения, написанные на Glue.</p>
+        <div class="browser-analogy">
+          <div class="analogy">
+            <div class="label"><span class="dot" style="color:var(--purple)"></span>Web browser</div>
+            <div class="row">
+              <div class="left">HTML / CSS / JS</div>
+              <div class="arrow">→</div>
+              <div class="right">отдельные языки и слои</div>
+            </div>
+            <div class="row">
+              <div class="left">JavaScript runtime</div>
+              <div class="arrow">→</div>
+              <div class="right">исполнение логики</div>
+            </div>
+            <div class="row">
+              <div class="left">DOM</div>
+              <div class="arrow">→</div>
+              <div class="right">представление UI</div>
+            </div>
+            <div class="row">
+              <div class="left">Browser APIs</div>
+              <div class="arrow">→</div>
+              <div class="right">внешние возможности</div>
+            </div>
+            <div class="row">
+              <div class="left">HTTP / WebSocket</div>
+              <div class="arrow">→</div>
+              <div class="right">доставка и обмен</div>
+            </div>
+          </div>
+          <div class="analogy">
+            <div class="label"><span class="dot" style="color:var(--green)"></span>Glue / Vision</div>
+            <div class="row">
+              <div class="left">Glue</div>
+              <div class="arrow">→</div>
+              <div class="right">единый язык для UI и поведения</div>
+            </div>
+            <div class="row">
+              <div class="left">Glue runtime</div>
+              <div class="arrow">→</div>
+              <div class="right">исполнение выражений</div>
+            </div>
+            <div class="row">
+              <div class="left">Flutter widget tree</div>
+              <div class="arrow">→</div>
+              <div class="right">нативное отображение UI</div>
+            </div>
+            <div class="row">
+              <div class="left">Injected environment</div>
+              <div class="arrow">→</div>
+              <div class="right">доступ к возможностям устройства и домена</div>
+            </div>
+            <div class="row">
+              <div class="left">Glue RPC</div>
+              <div class="arrow">→</div>
+              <div class="right">единый канал взаимодействия</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="maturity">
+      <div class="container">
+        <div class="eyebrow">08 · Maturity</div>
+        <h2>Где Catalyst значительно сильнее</h2>
+        <p class="lead">Главное преимущество Catalyst — не только архитектура, а <span class="strong">доказанная
+            эксплуатация в большом продукте</span>. Это та часть, которую Glue ещё только должен будет подтверждать
+          публично.</p>
+        <div class="metrics">
+          <div class="metric"><b>14k+</b>
+            <p>экранов на Catalyst</p>
+          </div>
+          <div class="metric"><b>90%+</b>
+            <p>доля экранов приложения Nubank</p>
+          </div>
+          <div class="metric"><b>3,000+</b>
+            <p>инженеров обслуживаются платформой</p>
+          </div>
+          <div class="metric"><b>~20 мин</b>
+            <p>время доставки изменений</p>
+          </div>
+        </div>
+        <div class="panel soft" style="margin-top:18px">
+          <p class="kicker">Catalyst показывает, что программируемый UI на мобильном клиенте может работать в гигантском
+            масштабе. Для Glue это не опровержение, а скорее <span class="strong">внешнее подтверждение ценности самой
+              идеи</span>.</p>
+          <p class="small" style="margin-top:12px">Цифры приведены по публичному докладу Nubank. Сопоставимых
+            опубликованных метрик по Glue в этом обзоре нет.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="checklist">
+      <div class="container">
+        <div class="eyebrow">09 · Engineering checklist</div>
+        <h2>Что будет определять зрелость Glue</h2>
+        <p class="lead">Чем мощнее модель удалённого исполнения, тем выше требования к границам возможностей,
+          совместимости runtime и управляемости системы.</p>
+        <div class="risk-grid">
+          <div class="risk"><span>01 · Security</span><b>Границы полномочий</b>
+            <p>Изоляция окружений, авторизация вызовов, минимизация доступных эффектов.</p>
+          </div>
+          <div class="risk"><span>02 · Semantics</span><b>Паритет Haskell и Dart</b>
+            <p>Нужна одинаковая семантика интерпретаторов и хороший набор conformance-тестов.</p>
+          </div>
+          <div class="risk"><span>03 · Evolution</span><b>Совместимость версий</b>
+            <p>Версионирование языка, native bindings и capability negotiation.</p>
+          </div>
+          <div class="risk"><span>04 · Resilience</span><b>Восстановление состояния</b>
+            <p>Reconnect, сохранение подписок, порядок событий и целостность локального кэша.</p>
+          </div>
+          <div class="risk"><span>05 · Limits</span><b>Контроль ресурсов</b>
+            <p>Лимиты времени, памяти, глубины вычисления и размера выражений.</p>
+          </div>
+          <div class="risk"><span>06 · Operations</span><b>Observability</b>
+            <p>Трассировка RPC, rollback, тестирование и понятная диагностика поведения runtime.</p>
+          </div>
+        </div>
+        <p class="small" style="margin-top:16px">Это не список «чего нет», а список тем, которые становятся критичными
+          для любой подобной архитектуры на пути к большой эксплуатации.</p>
+      </div>
+    </section>
+
+    <section class="section" id="summary">
+      <div class="container">
+        <div class="eyebrow">10 · Summary</div>
+        <h2>Итог: это не конкуренты один к одному</h2>
+        <div class="closing">
+          <article class="panel purple-top">
+            <div class="label"><span class="dot" style="color:var(--purple)"></span>Catalyst</div>
+            <h3>Сильнее в подтверждённой практике</h3>
+            <div class="list">
+              <div class="item">Фокус на mobile SDUI.</div>
+              <div class="item">Публично описанная промышленная эксплуатация.</div>
+              <div class="item">Высокая зрелость платформы и процесса поставки.</div>
+            </div>
+          </article>
+          <article class="panel green-top">
+            <div class="label"><span class="dot" style="color:var(--green)"></span>Glue + Vision</div>
+            <h3>Сильнее в широте концепции</h3>
+            <div class="list">
+              <div class="item">Язык как единая модель для UI, поведения и RPC.</div>
+              <div class="item">Симметричное взаимодействие клиента и сервера.</div>
+              <div class="item">Ресурсная реактивность и применение за пределами UI.</div>
+            </div>
+          </article>
+        </div>
+        <div class="big-callout">Если формулировать коротко: <span class="purple">Catalyst</span> — это мощная
+          доказанная платформа программируемого мобильного UI, а <span class="green">Glue</span> — попытка построить
+          более общий <span class="strong">homoiconic distributed application runtime</span>.</div>
+      </div>
+    </section>
+
+    <section class="section" id="sources">
+      <div class="container">
+        <div class="eyebrow">11 · Sources & limits</div>
+        <h2>Источники и границы обзора</h2>
+        <p class="lead">Чтобы презентацию было безопасно шарить, я оставил только разрешённые публичные ссылки: на Glue
+          и доклад Nubank.</p>
+        <div class="sources">
+          <div class="source">
+            <div class="label"><span class="dot" style="color:var(--green)"></span>Open source</div>
+            <b>Glue</b>
+            <p>Публичный репозиторий со спецификацией языка и реализациями.</p>
+            <a href="https://github.com/gev/glue" target="_blank" rel="noopener noreferrer">github.com/gev/glue ↗</a>
+          </div>
+          <div class="source">
+            <div class="label"><span class="dot" style="color:var(--purple)"></span>Public talk</div>
+            <b>Nubank — Mobile Server-Driven UI at Scale</b>
+            <p>Публичный доклад, на котором основаны цифры и часть архитектурных выводов по Catalyst.</p>
+            <a href="https://www.infoq.com/presentations/mobile-server-driven-ui-scale/" target="_blank"
+              rel="noopener noreferrer">infoq.com ↗</a>
+          </div>
+        </div>
+        <div class="panel soft" style="margin-top:22px">
+          <p><span class="strong">Границы и допущения:</span> исходный код Catalyst публично не анализировался;
+            сравнение по Catalyst основано на докладе Nubank. По Glue использованы спецификация языка, публичный
+            исходный код и архитектурное описание системы, использующей Glue.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div><a href="#top">Наверх ↑</a></div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const progress = document.getElementById('progress');
+      const updateProgress = () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        const ratio = max > 0 ? (window.scrollY / max) : 0;
+        progress.style.width = `${Math.max(0, Math.min(1, ratio)) * 100}%`;
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress);
+      updateProgress();
+
+      let temp = 22, light = false, tc = 0, lc = 0;
+      const el = id => document.getElementById(id);
+      const flash = id => {
+        const node = el(id);
+        node.classList.remove('pulse');
+        void node.offsetWidth;
+        node.classList.add('pulse');
+      };
+      const render = () => {
+        el('storeTemp').textContent = temp;
+        el('storeLight').textContent = light ? 'on' : 'off';
+        el('tempReading').textContent = `${temp} °C`;
+        el('lightReading').textContent = light ? '● Включён' : '○ Выключен';
+        el('lightReading').style.color = light ? 'var(--green)' : 'var(--muted)';
+        el('tempCount').textContent = `updates: ${tc}`;
+        el('lightCount').textContent = `updates: ${lc}`;
+      };
+      const setLog = text => { el('demoLog').textContent = text; };
+      const changeTemp = delta => {
+        temp += delta;
+        tc += 1;
+        setLog(`(put 'temperature ${temp})`);
+        render();
+        flash('rTemp'); flash('dTemp');
+      };
+      el('tempUp').addEventListener('click', () => changeTemp(1));
+      el('tempDown').addEventListener('click', () => changeTemp(-1));
+      el('lightToggle').addEventListener('click', () => {
+        light = !light;
+        lc += 1;
+        setLog(`(put 'light-state '${light ? 'on' : 'off'})`);
+        render();
+        flash('rLight'); flash('dLight');
+      });
+      el('demoReset').addEventListener('click', () => {
+        temp = 22; light = false; tc = 0; lc = 0;
+        setLog(';; reset');
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+
+</html>
