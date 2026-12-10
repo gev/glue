@@ -1,0 +1,4 @@
+(module collections
+    (export empty-map empty-set set-from-list map-from-list clear put keys values entries add elements union intersection difference subset?)
+    (import ffi.collections)
+)

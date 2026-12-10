@@ -11,30 +11,14 @@ rangeImpl :: [IR Eval] -> Eval (IR Eval)
 rangeImpl rawArgs = do
     args <- mapM eval rawArgs
     case args of
-        [Integer n] -> do
-            pure . List $
-                Integer
-                    <$> if n > 0
-                        then [0 .. n - 1]
-                        else [0, -1 .. n + 1]
-        [Integer start, Integer stop] ->
-            pure . List $
-                Integer
-                    <$> if stop > start
-                        then [start .. stop - 1]
-                        else [start, start - 1, stop + 1]
-        [Integer start, Integer stop, Integer step] -> do
-            if step == 0
-                then throwError $ wrongArgumentType ["Step shouldn't be zero"]
-                else
-                    pure . List $
-                        Integer
-                            <$> if stop > start
-                                then [start, start + step .. stop - 1]
-                                else [start, start + step .. stop + 1]
-        _ ->
-            throwError $
-                wrongArgumentType
-                    [ "Integer n required"
-                    , "Integer `start` and Integer `stop` and optional Integer `step` required"
-                    ]
+        [Integer n] -> makeRange 0 n (if n < 0 then -1 else 1)
+        [Integer start, Integer stop] -> makeRange start stop (if start > stop then -1 else 1)
+        [Integer start, Integer stop, Integer step] -> makeRange start stop step
+        _ -> throwError $ wrongArgumentType ["integer stop, or start and stop with optional step"]
+
+makeRange :: Int -> Int -> Int -> Eval (IR Eval)
+makeRange _ _ 0 = throwError $ wrongArgumentType ["nonzero step"]
+makeRange start stop step =
+    let inRange = if step > 0 then (< toInteger stop) else (> toInteger stop)
+        values = iterate (+ toInteger step) (toInteger start)
+     in pure $ List $ map (Integer . fromInteger) $ takeWhile inRange values

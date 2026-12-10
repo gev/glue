@@ -83,5 +83,29 @@ void main() {
       final result = runEvalSimple(apply(take, args), emptyEnv());
       expect(result.isLeft, isTrue);
     });
+
+    test('takes Unicode characters from a string', () {
+      final args = [IrInteger(1), IrString('😀x')];
+      final result = runEvalSimple(apply(take, args), emptyEnv());
+      result.match((error) => fail('take failed: $error'), (value) {
+        expect(value.$1, equals(IrString('😀')));
+      });
+    });
+
+    test('takes zero characters', () {
+      final args = [IrInteger(0), IrString('abc')];
+      final result = runEvalSimple(apply(take, args), emptyEnv());
+      result.match((error) => fail('take failed: $error'), (value) {
+        expect(value.$1, equals(IrString('')));
+      });
+    });
+
+    test('returns Void for a Void sequence', () {
+      final args = [IrInteger(1), IrVoid()];
+      final result = runEvalSimple(apply(take, args), emptyEnv());
+      result.match((error) => fail('take failed: $error'), (value) {
+        expect(value.$1, equals(IrVoid()));
+      });
+    });
   });
 }

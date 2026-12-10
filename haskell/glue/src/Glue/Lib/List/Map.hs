@@ -1,5 +1,6 @@
 module Glue.Lib.List.Map where
 
+import Glue.Lib.List.Sequence (asList)
 import Glue.Eval (Eval, apply, throwError)
 import Glue.Eval.Exception
 import Glue.IR (IR (..))
@@ -11,7 +12,7 @@ mapImpl :: IR Eval -> Eval (IR Eval)
 mapImpl funcIR = pure $ NativeFunc (mapOver funcIR)
 
 mapOver :: IR Eval -> IR Eval -> Eval (IR Eval)
-mapOver func list = case list of
+mapOver func list = case asList list of
     Void -> pure Void
     List xs -> do
         -- Apply the function to each element by evaluating a list [func, x]

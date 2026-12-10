@@ -3,6 +3,16 @@ import 'package:glue/src/ir.dart';
 import 'package:glue/src/module.dart';
 import 'package:glue/src/module/registry.dart';
 
+/// Register the native definitions for import by a Glue source module.
+RegisteredModule nativeRegistration(ModuleInfo module) => RegisteredModule(
+  name: module.moduleName,
+  exports: module.exports,
+  body: [
+    for (final (name, value) in module.definitions)
+      IrList([IrSymbol('def'), IrSymbol(name), value.value]),
+  ],
+);
+
 /// Module registration system
 /// Parses (module name (export ...) body...) IR structures into RegisteredModule instances
 

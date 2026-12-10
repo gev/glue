@@ -11,47 +11,38 @@ final Ir range = IrSpecial(rangeImpl);
 Eval<Ir> rangeImpl(List<Ir> rawArgs) {
   return sequenceAll(rawArgs.map(eval).toList()).bind((args) {
     return switch (args) {
-      [IrInteger(value: final n)] => Eval.pure(
-        IrList(
-          n > 0
-              ? [for (int i = 0; i < n; i++) IrInteger(i)]
-              : [for (int i = 0; i >= n + 1; i--) IrInteger(i)],
-        ),
+      [IrInteger(value: final n)] => makeRange(0, n, n < 0 ? -1 : 1),
+      [IrInteger(value: final a), IrInteger(value: final b)] => makeRange(
+        a,
+        b,
+        a > b ? -1 : 1,
       ),
-      [IrInteger(value: final start), IrInteger(value: final stop)] =>
-        Eval.pure(
-          IrList(
-            stop > start
-                ? [for (int i = start; i < stop; i++) IrInteger(i)]
-                : [for (int i = start; i >= stop + 1; i--) IrInteger(i)],
-          ),
-        ),
       [
-        IrInteger(value: final start),
-        IrInteger(value: final stop),
+        IrInteger(value: final a),
+        IrInteger(value: final b),
         IrInteger(value: final step),
       ] =>
-        step == 0
-            ? throwError(wrongArgumentType(["Step shouldn't be zero"]))
-            : Eval.pure(
-                IrList(
-                  stop > start
-                      ? [
-                          for (int i = start; i <= stop - 1; i += step)
-                            IrInteger(i),
-                        ]
-                      : [
-                          for (int i = start; i >= stop + 1; i += step)
-                            IrInteger(i),
-                        ],
-                ),
-              ),
+        makeRange(a, b, step),
       _ => throwError(
         wrongArgumentType([
-          "Integer n required",
-          "Integer `start` and Integer `stop` and optional Integer `step` required",
+          'integer stop, or start and stop with optional step',
         ]),
       ),
     };
   });
+}
+
+Eval<Ir> makeRange(int start, int stop, int step) {
+  if (step == 0) return throwError(wrongArgumentType(['nonzero step']));
+  final values = <Ir>[];
+  final limit = BigInt.from(stop);
+  final stride = BigInt.from(step);
+  for (
+    var i = BigInt.from(start);
+    step > 0 ? i < limit : i > limit;
+    i += stride
+  ) {
+    values.add(IrInteger(i.toInt()));
+  }
+  return Eval.pure(IrList(values));
 }

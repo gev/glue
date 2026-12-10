@@ -10,6 +10,9 @@ Ir sort = IrNativeFunc(sortImpl);
 /// Mirrors Haskell Glue.Lib.List.Sort.sortImpl exactly
 Eval<Ir> sortImpl(Ir arg) {
   return switch (arg) {
+    IrString(:final value) => Eval.pure(
+      IrString(String.fromCharCodes(value.runes.toList()..sort())),
+    ),
     IrVoid() => Eval.pure(IrVoid()),
     IrList(elements: final elements) => sortList(
       elements.toList(),
@@ -41,7 +44,7 @@ Eval<List<Ir>> merge(List<Ir> left, List<Ir> right) {
   if (right.isEmpty) return Eval.pure(left);
 
   return compareIr(left[0], right[0]).bind((cmp) {
-    if (cmp == -1) {
+    if (cmp < 0) {
       // left[0] < right[0]
       return merge(left.sublist(1), right).map((rest) => [left[0], ...rest]);
     } else {

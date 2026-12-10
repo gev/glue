@@ -1,0 +1,7 @@
+(module head-test
+    (import test)
+    (import list)
+
+    ;; Test head function
+    (test "head first element" (lambda () (assert-equal 1 (head (1 2 3)))))
+)

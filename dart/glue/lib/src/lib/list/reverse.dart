@@ -10,6 +10,9 @@ Ir reverse = IrNativeFunc(reverseImpl);
 /// Mirrors Haskell Glue.Lib.List.Reverse.reverseImpl exactly
 Eval<Ir> reverseImpl(Ir arg) {
   return switch (arg) {
+    IrString(:final value) => Eval.pure(
+      IrString(String.fromCharCodes(value.runes.toList().reversed)),
+    ),
     IrVoid() => Eval.pure(IrVoid()),
     IrList(elements: final elements) => Eval.pure(
       IrList(elements.reversed.toList()),

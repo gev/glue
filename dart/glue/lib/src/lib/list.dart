@@ -1,5 +1,6 @@
 import 'package:glue/src/lib/list/append.dart';
 import 'package:glue/src/lib/list/butlast.dart';
+import 'package:glue/src/lib/list/concat.dart';
 import 'package:glue/src/lib/list/drop.dart';
 import 'package:glue/src/lib/list/filter.dart';
 import 'package:glue/src/lib/list/find.dart';
@@ -7,15 +8,14 @@ import 'package:glue/src/lib/list/flatten.dart';
 import 'package:glue/src/lib/list/foldl.dart';
 import 'package:glue/src/lib/list/foldr.dart';
 import 'package:glue/src/lib/list/head.dart';
+import 'package:glue/src/lib/list/insert.dart';
 import 'package:glue/src/lib/list/last.dart';
 import 'package:glue/src/lib/list/length.dart';
 import 'package:glue/src/lib/list/map.dart';
-import 'package:glue/src/lib/list/member.dart';
 import 'package:glue/src/lib/list/partition.dart';
 import 'package:glue/src/lib/list/position.dart';
 import 'package:glue/src/lib/list/prepend.dart';
 import 'package:glue/src/lib/list/range.dart';
-import 'package:glue/src/lib/list/remove.dart';
 import 'package:glue/src/lib/list/reverse.dart';
 import 'package:glue/src/lib/list/sort.dart';
 import 'package:glue/src/lib/list/tail.dart';
@@ -31,8 +31,10 @@ import 'package:glue/src/module.dart';
 /// Mirrors Haskell Glue.Lib.List.list exactly
 final ModuleInfo listModule = nativeModule('ffi.list', [
   // Core list operations
+  ('concat', concat),
+  ('insert', insert),
   ('append', append),
-  ('butlast', butlast),
+  ('but-last', butlast),
   ('drop', drop),
   ('filter', filter),
   ('find', find),
@@ -43,12 +45,10 @@ final ModuleInfo listModule = nativeModule('ffi.list', [
   ('last', last),
   ('length', length),
   ('map', map),
-  ('member?', member),
   ('partition', partition),
   ('position', position),
   ('prepend', prepend),
   ('range', range),
-  ('remove', remove),
   ('reverse', reverse),
   ('sort', sort),
   ('tail', tail),

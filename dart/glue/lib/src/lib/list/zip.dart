@@ -1,6 +1,7 @@
 import 'package:glue/src/eval.dart';
 import 'package:glue/src/eval/exception.dart';
 import 'package:glue/src/ir.dart';
+import 'package:glue/src/lib/list/sequence.dart';
 
 /// Zip function - combines two lists element-wise into pairs
 /// Mirrors Haskell Glue.Lib.List.Zip.zip exactly
@@ -15,7 +16,7 @@ Eval<Ir> zipImpl(Ir list1Ir) {
 /// Helper function for second list argument
 /// Mirrors Haskell Glue.Lib.List.Zip.zipWith exactly
 Eval<Ir> Function(Ir) zipWithList1(Ir list1) {
-  return (Ir list2) => switch ((list1, list2)) {
+  return (Ir list2) => switch ((asList(list1), asList(list2))) {
     (IrVoid(), _) => Eval.pure(IrVoid()),
     (_, IrVoid()) => Eval.pure(IrVoid()),
     (IrList(elements: final e1), IrList(elements: final e2)) => Eval.pure(

@@ -1,5 +1,6 @@
 module Glue.Lib.List.Position where
 
+import Glue.Lib.List.Sequence (asList)
 import Glue.Eval (Eval, apply, throwError)
 import Glue.Eval.Exception
 import Glue.IR (IR (..))
@@ -11,7 +12,7 @@ positionImpl :: IR Eval -> Eval (IR Eval)
 positionImpl predicateIR = pure $ NativeFunc (positionIn predicateIR)
 
 positionIn :: IR Eval -> IR Eval -> Eval (IR Eval)
-positionIn predicate list = case list of
+positionIn predicate list = case asList list of
     Void -> pure Void
     List xs ->
         -- Find index of first element that satisfies predicate

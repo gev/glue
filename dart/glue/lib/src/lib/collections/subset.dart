@@ -8,9 +8,9 @@ Eval<Ir> subsetImpl(Ir candidate) =>
     Eval.pure(IrNativeFunc(subsetWith(candidate)));
 
 Eval<Ir> Function(Ir) subsetWith(Ir candidate) =>
-    (Ir collection) => withSet(
+    (Ir collection) => withSetOrVoid(
       candidate,
-      (incoming) => withSet(
+      (incoming) => withSetOrVoid(
         collection,
         (target) => Eval.pure(IrBool(target.containsAll(incoming))),
       ),

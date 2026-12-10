@@ -11,6 +11,7 @@ appendImpl :: IR Eval -> Eval (IR Eval)
 appendImpl list = pure $ NativeFunc (appendTo list)
 
 appendTo :: IR Eval -> IR Eval -> Eval (IR Eval)
+appendTo (String a) (String b) = pure $ String (a <> b)
 appendTo ir Void = pure ir
 appendTo list item = case list of
     Void -> pure $ List [item]

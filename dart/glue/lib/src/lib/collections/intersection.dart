@@ -8,9 +8,9 @@ Eval<Ir> intersectionImpl(Ir elements) =>
     Eval.pure(IrNativeFunc(intersectionWith(elements)));
 
 Eval<Ir> Function(Ir) intersectionWith(Ir elements) =>
-    (Ir collection) => withSet(
+    (Ir collection) => withSetOrVoid(
       elements,
-      (incoming) => withSet(
+      (incoming) => withSetOrVoid(
         collection,
         (target) => Eval.pure(wrapSet(target.intersection(incoming))),
       ),

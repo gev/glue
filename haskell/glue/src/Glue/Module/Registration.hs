@@ -51,13 +51,17 @@ extractSymbolList invalid = Left $ InvalidExportList invalid
 
 -- | Build registry from multiple modules
 buildRegistry :: [IR m] -> Either (ModuleRegistryError m) (ModuleRegistry m)
-buildRegistry modules = do
-    moduleInfos <- mapM parseModule modules
-    foldM addModuleToRegistry Map.empty moduleInfos
+buildRegistry = foldM addModule Map.empty
   where
-    addModuleToRegistry reg info
-        | Map.member info.moduleName reg = Left $ DuplicateModuleName info.moduleName
-        | otherwise = pure $ Map.insert info.moduleName (moduleInfoToModule info) reg
+    addModule reg source@(List (_ : _ : forms)) = do
+        info <- parseModule source
+        if Map.member info.moduleName reg
+            then Left $ DuplicateModuleName info.moduleName
+            else pure $ Map.insert info.moduleName (RegisteredModule info.moduleName info.exports (filter isBody forms)) reg
+    addModule _ _ = Left $ InvalidModuleStructure "Expected (module name body...)"
+
+    isBody (List (Symbol "export" : _)) = False
+    isBody _ = True
 
 -- | Convert ModuleInfo to Module
 moduleInfoToModule :: ModuleInfo m -> RegisteredModule m

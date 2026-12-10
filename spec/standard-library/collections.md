@@ -17,26 +17,22 @@ Arguments below are written in application order. Functions with multiple argume
 | `set-from-list values` | Create a native set from an IR list of elements, removing duplicates according to key equality. An empty list creates an empty set. |
 | `map-from-list entries` | Create a native map from an IR list of two-element lists containing a key and value. Later entries replace earlier entries with equal keys. An empty list creates an empty map. |
 
-### Shared functions
+Shared lookup, membership, removal, merge and counts are defined in the [data module](data.md).
+
+### Map and set functions
 
 | Function | Behavior |
 | --- | --- |
-| `size collection` | Return the number of entries or elements as an IR integer. |
-| `empty? collection` | Return whether the collection is empty. |
-| `contains? key collection` | Test map-key presence or set-element membership. |
-| `remove key collection` | Return a collection without the key or element. A missing key or element leaves its contents unchanged. |
 | `clear collection` | Return an empty collection of the same kind. |
 
 ### Map functions
 
 | Function | Behavior |
 | --- | --- |
-| `get key map` | Return the associated IR value, or `Void` if absent. Use `contains?` to distinguish an absent entry from a stored `Void`. |
 | `put key value map` | Return a map with the entry inserted or its existing value replaced. |
 | `keys map` | Return an IR list of keys. |
 | `values map` | Return an IR list of values. |
 | `entries map` | Return an IR list of two-element key/value lists. |
-| `merge entries collection` | Return a map containing both maps' entries; incoming entries win on equal keys. |
 
 ### Set functions
 
@@ -59,7 +55,7 @@ Arguments below are written in application order. Functions with multiple argume
 
 ## Examples
 
-With the module exports and builtins in scope:
+With collections, data and builtin in scope:
 
 ```clojure
 (def calls empty-map)
@@ -108,3 +104,5 @@ The public module entry point is `package:glue/lib/collections.dart`. `package:g
 Keys use Dart IR `==` and `hashCode`. Structural values compare by their contents; callable values use identity; native values follow the wrapped Dart value's equality. These are Dart's existing rules and do not need to match Haskell's opaque-value behavior.
 
 The Dart collection tests include eight reproducible randomized properties with 100 cases each, covering immutable updates, map and set round trips, merge precedence, set algebra, and structural key equality/hashing. Additional cases exercise empty evaluable constructors, native keys, `Void`, signed zero, and input errors.
+
+Set algebra and add treat Void as an empty set. They return native sets or booleans. Void remains a valid set element.

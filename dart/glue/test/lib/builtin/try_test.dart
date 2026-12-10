@@ -14,11 +14,8 @@ Either<GlueError, Ir?> runCode(String input) {
   final parseResult = parseGlue(input);
   return parseResult.match((parseError) => Left(parseError), (ast) {
     final irTree = compile(ast);
-    final env = envFromModules([
-      builtinModule,
-    ]); // TODO: Add arithmetic module when implemented
+    final env = envFromModules([builtinModule]);
     final runtime = Runtime.initial(env);
-
     final evalResult = runEval(eval(irTree), runtime);
     return evalResult.match((error) => Left(error), (value) {
       final (result, _) = value;

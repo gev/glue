@@ -8,9 +8,9 @@ Eval<Ir> differenceImpl(Ir exclusions) =>
     Eval.pure(IrNativeFunc(differenceWith(exclusions)));
 
 Eval<Ir> Function(Ir) differenceWith(Ir exclusions) =>
-    (Ir collection) => withSet(
+    (Ir collection) => withSetOrVoid(
       exclusions,
-      (incoming) => withSet(
+      (incoming) => withSetOrVoid(
         collection,
         (target) => Eval.pure(wrapSet(target.difference(incoming))),
       ),

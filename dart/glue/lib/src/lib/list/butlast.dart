@@ -10,6 +10,13 @@ Ir butlast = IrNativeFunc(butlastImpl);
 /// Mirrors Haskell Glue.Lib.List.Butlast.butlastImpl exactly
 Eval<Ir> butlastImpl(Ir arg) {
   return switch (arg) {
+    IrString(:final value) => Eval.pure(
+      IrString(
+        String.fromCharCodes(
+          value.runes.take(value.runes.isEmpty ? 0 : value.runes.length - 1),
+        ),
+      ),
+    ),
     IrVoid() => Eval.pure(IrVoid()),
     IrList(elements: final elements) =>
       elements.length <= 1

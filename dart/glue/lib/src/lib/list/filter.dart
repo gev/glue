@@ -1,6 +1,7 @@
 import 'package:glue/src/eval.dart';
 import 'package:glue/src/eval/exception.dart';
 import 'package:glue/src/ir.dart';
+import 'package:glue/src/lib/list/sequence.dart';
 
 /// Filter function - filters elements that satisfy a predicate
 /// Mirrors Haskell Glue.Lib.List.Filter.filter exactly
@@ -17,6 +18,11 @@ Eval<Ir> filterImpl(Ir predicateIr) {
 Eval<Ir> Function(Ir) filterList(Ir predicate) {
   return (Ir list) {
     return switch (list) {
+      IrString(:final value) =>
+        filterElements(predicate, characters(value)).map(
+          (items) =>
+              IrString(items.cast<IrString>().map((c) => c.value).join()),
+        ),
       IrVoid() => Eval.pure(IrVoid()),
       IrList(elements: final elements) => filterElements(
         predicate,

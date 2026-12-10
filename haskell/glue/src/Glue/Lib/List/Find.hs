@@ -1,5 +1,6 @@
 module Glue.Lib.List.Find where
 
+import Glue.Lib.List.Sequence (asList)
 import Glue.Eval (Eval, apply, throwError)
 import Glue.Eval.Exception
 import Glue.IR (IR (..))
@@ -11,7 +12,7 @@ findImpl :: IR Eval -> Eval (IR Eval)
 findImpl predicateIR = pure $ NativeFunc (findIn predicateIR)
 
 findIn :: IR Eval -> IR Eval -> Eval (IR Eval)
-findIn predicate list = case list of
+findIn predicate list = case asList list of
     Void -> pure Void
     List xs -> do
         -- Find first element that satisfies predicate
