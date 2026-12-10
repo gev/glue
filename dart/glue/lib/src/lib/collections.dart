@@ -32,7 +32,7 @@ final ModuleInfo collectionsModule = nativeModule('ffi.collections', [
   ('delete', remove),
   ('clear', clear),
   ('get', get),
-  ('set', put),
+  ('put', put),
   ('keys', keys),
   ('values', values),
   ('entries', entries),
