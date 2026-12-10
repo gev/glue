@@ -8,7 +8,7 @@ import Prelude hiding (concat)
 
 spec :: Spec
 spec = describe "Glue.Lib.List.Concat (Test concat function)" do
-    it "concats two lists" do
+    it "concat two lists" do
         let initialEnv = []
         let args = [List [Integer 1, Integer 2], List [Integer 3, Integer 4]]
         result <- runEvalSimple (apply concat args) initialEnv
@@ -16,7 +16,7 @@ spec = describe "Glue.Lib.List.Concat (Test concat function)" do
             Left err -> expectationFailure $ "Concat failed: " <> show err
             Right (res, _) -> res `shouldBe` List [Integer 1, Integer 2, Integer 3, Integer 4]
 
-    it "concats empty list to non-empty list" do
+    it "concat empty list to non-empty list" do
         let initialEnv = []
         let args = [List [Integer 1, Integer 2], List []]
         result <- runEvalSimple (apply concat args) initialEnv
@@ -24,7 +24,7 @@ spec = describe "Glue.Lib.List.Concat (Test concat function)" do
             Left err -> expectationFailure $ "Concat failed: " <> show err
             Right (res, _) -> res `shouldBe` List [Integer 1, Integer 2]
 
-    it "concats non-empty list to empty list" do
+    it "concat non-empty list to empty list" do
         let initialEnv = []
         let args = [List [], List [Integer 3, Integer 4]]
         result <- runEvalSimple (apply concat args) initialEnv
@@ -32,7 +32,7 @@ spec = describe "Glue.Lib.List.Concat (Test concat function)" do
             Left err -> expectationFailure $ "Concat failed: " <> show err
             Right (res, _) -> res `shouldBe` List [Integer 3, Integer 4]
 
-    it "concats two empty lists" do
+    it "concat two empty lists" do
         let initialEnv = []
         let args = [List [], List []]
         result <- runEvalSimple (apply concat args) initialEnv
