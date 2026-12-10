@@ -16,6 +16,9 @@ Eval<Ir> appendImpl(Ir list) {
 /// Mirrors Haskell Glue.Lib.List.Append.appendWith exactly
 Eval<Ir> Function(Ir) appendWith(Ir list) {
   return (Ir item) => switch (list) {
+    IrString() when item is IrString => Eval.pure(
+      IrString(list.value + item.value),
+    ),
     Ir ir when item is IrVoid => Eval.pure(ir),
     IrVoid() => Eval.pure(IrList([item])),
     IrList(elements: final elements) => Eval.pure(IrList([...elements, item])),

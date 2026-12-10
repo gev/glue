@@ -22,5 +22,21 @@ void main() {
       final result = runEvalSimple(apply(tail, args), emptyEnv());
       expect(result.isLeft, isTrue);
     });
+
+    test('returns the rest of a Unicode string', () {
+      final args = [IrString('😀x')];
+      final result = runEvalSimple(apply(tail, args), emptyEnv());
+      result.match((error) => fail('tail failed: $error'), (value) {
+        expect(value.$1, equals(IrString('x')));
+      });
+    });
+
+    test('returns an empty string for a single character', () {
+      final args = [IrString('😀')];
+      final result = runEvalSimple(apply(tail, args), emptyEnv());
+      result.match((error) => fail('tail failed: $error'), (value) {
+        expect(value.$1, equals(IrString('')));
+      });
+    });
   });
 }

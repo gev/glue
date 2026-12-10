@@ -1,5 +1,6 @@
 module Glue.Lib.List.Filter where
 
+import Glue.Lib.List.Sequence (characters, joinCharacters)
 import Glue.Eval (Eval, apply, throwError)
 import Glue.Eval.Exception (wrongArgumentType)
 import Glue.IR (IR (..))
@@ -12,6 +13,7 @@ filterImpl predicateIR = pure $ NativeFunc (filterWith predicateIR)
 
 filterWith :: IR Eval -> IR Eval -> Eval (IR Eval)
 filterWith predicate list = case list of
+    String text -> joinCharacters <$> filterElements predicate (characters text)
     Void -> pure Void
     List xs -> do
         -- Filter elements that satisfy the predicate

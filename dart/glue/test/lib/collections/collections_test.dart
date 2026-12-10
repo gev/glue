@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:glue/lib/collections.dart';
+import 'package:glue/lib/data.dart';
 import 'package:glue/src/env.dart';
 import 'package:glue/src/eval.dart';
 import 'package:glue/src/ir.dart';
@@ -10,6 +11,7 @@ import 'package:test/test.dart';
 
 final collectionEnv = fromList([
   ('quote', quote),
+  ...dataModule.definitions.map((entry) => (entry.$1, entry.$2.value)),
   ...collectionsModule.definitions.map((entry) => (entry.$1, entry.$2.value)),
 ]);
 
@@ -271,7 +273,7 @@ void main() {
           IrInteger(1),
         );
         expect(
-          call('empty-collection?', [
+          call('empty?', [
             call('clear', [c]),
           ]),
           IrBool(true),

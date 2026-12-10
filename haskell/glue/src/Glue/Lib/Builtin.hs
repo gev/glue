@@ -1,8 +1,6 @@
 module Glue.Lib.Builtin where
 
 import Glue.Eval (Eval)
-import Glue.Lib.Builtin.At (at)
-import Glue.Lib.Builtin.Concat qualified as Concat
 import Glue.Lib.Builtin.Def (def)
 import Glue.Lib.Builtin.Do (do')
 import Glue.Lib.Builtin.Error (errorFunc)
@@ -17,8 +15,7 @@ builtin :: ModuleInfo Eval
 builtin =
     nativeModule
         "ffi.builtin"
-        [ ("concat", Concat.concat)
-        , ("def", def)
+        [ ("def", def)
         , ("lambda", lambda)
         , ("\\", lambda)
         , ("do", do')
@@ -29,6 +26,4 @@ builtin =
         , ("#", list)
         , ("void", void)
         , ("_", void)
-        , ("at", at)
-        , ("@", at)
         ]

@@ -1,6 +1,7 @@
 import 'package:glue/src/eval.dart';
 import 'package:glue/src/eval/exception.dart';
 import 'package:glue/src/ir.dart';
+import 'package:glue/src/lib/list/sequence.dart';
 
 /// Partition function - splits list into two lists based on predicate
 /// Mirrors Haskell Glue.Lib.List.Partition.partition exactly
@@ -17,6 +18,13 @@ Eval<Ir> partitionImpl(Ir predicateIr) {
 Eval<Ir> Function(Ir) partitionList(Ir predicate) {
   return (Ir list) {
     return switch (list) {
+      IrString(:final value) =>
+        partitionElements(predicate, characters(value)).map(
+          (parts) => IrList([
+            for (final items in [parts.$1, parts.$2])
+              IrString(items.cast<IrString>().map((c) => c.value).join()),
+          ]),
+        ),
       IrVoid() => Eval.pure(IrVoid()),
       IrList(elements: final elements) =>
         partitionElements(predicate, elements.toList()).map((partitioned) {

@@ -1,8 +1,6 @@
 import 'package:glue/ir.dart' show IrBool;
 import 'package:glue/src/lib/bool/and.dart';
-import 'package:glue/src/lib/bool/empty.dart';
 import 'package:glue/src/lib/bool/eq.dart';
-import 'package:glue/src/lib/bool/exists.dart';
 import 'package:glue/src/lib/bool/fallback.dart';
 import 'package:glue/src/lib/bool/ge.dart';
 import 'package:glue/src/lib/bool/gt.dart';
@@ -42,9 +40,6 @@ final ModuleInfo boolModule = nativeModule('ffi.bool', [
   ('&&', and_),
   ('or', or_),
   ('||', or_),
-
-  ('empty?', empty),
-  ('exists?', exists),
 
   ('fallback', fallback),
   ('??', fallback),

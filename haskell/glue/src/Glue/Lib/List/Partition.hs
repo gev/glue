@@ -1,5 +1,6 @@
 module Glue.Lib.List.Partition where
 
+import Glue.Lib.List.Sequence (characters, joinCharacters)
 import Glue.Eval (Eval, apply, throwError)
 import Glue.Eval.Exception
 import Glue.IR (IR (..))
@@ -12,6 +13,9 @@ partitionImpl predicateIR = pure $ NativeFunc (partitionList predicateIR)
 
 partitionList :: IR Eval -> IR Eval -> Eval (IR Eval)
 partitionList predicate list = case list of
+    String text -> do
+        (yes, no) <- partitionElements predicate (characters text)
+        pure $ List [joinCharacters yes, joinCharacters no]
     Void -> pure Void
     List xs -> do
         -- Partition list into two lists based on predicate

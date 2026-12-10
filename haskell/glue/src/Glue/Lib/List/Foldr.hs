@@ -1,5 +1,7 @@
 module Glue.Lib.List.Foldr where
 
+import Control.Monad (foldM)
+import Glue.Lib.List.Sequence (asList)
 import Glue.Eval (Eval, apply, throwError)
 import Glue.Eval.Exception
 import Glue.IR (IR (..))
@@ -27,16 +29,7 @@ foldrInit :: IR Eval -> IR Eval -> Eval (IR Eval)
 foldrInit func initVal = pure $ NativeFunc (foldrOver func initVal)
 
 foldrOver :: IR Eval -> IR Eval -> IR Eval -> Eval (IR Eval)
-foldrOver func initVal list = case list of
+foldrOver func initVal list = case asList list of
     Void -> pure Void
-    List xs ->
-        -- Strict right-to-left fold (foldr') using Prelude.foldr with strict binding
-        Prelude.foldr
-            ( \x next acc -> do
-                acc' <- apply func [x, acc]
-                next acc'
-            )
-            pure
-            xs
-            initVal
+    List xs -> foldM (\acc x -> apply func [x, acc]) initVal (reverse xs)
     _ -> throwError $ wrongArgumentType ["function", "any", "list"]

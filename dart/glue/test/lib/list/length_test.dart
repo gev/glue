@@ -42,5 +42,29 @@ void main() {
       final result = runEvalSimple(apply(length, args), emptyEnv());
       expect(result.isLeft, isTrue);
     });
+
+    test('counts Unicode code points in a string', () {
+      final args = [IrString('😀x')];
+      final result = runEvalSimple(apply(length, args), emptyEnv());
+      result.match((error) => fail('length failed: $error'), (value) {
+        expect(value.$1, equals(IrInteger(2)));
+      });
+    });
+
+    test('counts an empty string', () {
+      final args = [IrString('')];
+      final result = runEvalSimple(apply(length, args), emptyEnv());
+      result.match((error) => fail('length failed: $error'), (value) {
+        expect(value.$1, equals(IrInteger(0)));
+      });
+    });
+
+    test('returns zero for Void', () {
+      final args = [IrVoid()];
+      final result = runEvalSimple(apply(length, args), emptyEnv());
+      result.match((error) => fail('length failed: $error'), (value) {
+        expect(value.$1, equals(IrInteger(0)));
+      });
+    });
   });
 }

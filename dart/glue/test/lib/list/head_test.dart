@@ -22,5 +22,21 @@ void main() {
       final result = runEvalSimple(apply(head, args), emptyEnv());
       expect(result.isLeft, isTrue);
     });
+
+    test('returns the first Unicode character', () {
+      final args = [IrString('😀x')];
+      final result = runEvalSimple(apply(head, args), emptyEnv());
+      result.match((error) => fail('head failed: $error'), (value) {
+        expect(value.$1, equals(IrString('😀')));
+      });
+    });
+
+    test('returns Void for an empty string', () {
+      final args = [IrString('')];
+      final result = runEvalSimple(apply(head, args), emptyEnv());
+      result.match((error) => fail('head failed: $error'), (value) {
+        expect(value.$1, equals(IrVoid()));
+      });
+    });
   });
 }

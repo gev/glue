@@ -10,6 +10,9 @@ Ir tail = IrNativeFunc(tailImpl);
 /// Mirrors Haskell Glue.Lib.List.Tail.tailImpl exactly
 Eval<Ir> tailImpl(Ir arg) {
   return switch (arg) {
+    IrString(:final value) => Eval.pure(
+      IrString(String.fromCharCodes(value.runes.skip(1))),
+    ),
     IrVoid() => Eval.pure(IrVoid()),
     IrList(:final elements) =>
       elements.isEmpty

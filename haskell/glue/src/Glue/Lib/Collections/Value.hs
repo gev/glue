@@ -22,6 +22,10 @@ withMap c f = maybe (invalid ["map"]) f (getValueFromIR c >>= extractValue)
 withSet :: IR Eval -> (CollectionSet -> Eval (IR Eval)) -> Eval (IR Eval)
 withSet c f = maybe (invalid ["set"]) f (getValueFromIR c >>= extractValue)
 
+withSetOrVoid :: IR Eval -> (CollectionSet -> Eval (IR Eval)) -> Eval (IR Eval)
+withSetOrVoid Void f = f HS.empty
+withSetOrVoid value f = withSet value f
+
 shared :: (CollectionMap -> Eval (IR Eval)) -> (CollectionSet -> Eval (IR Eval)) -> IR Eval -> Eval (IR Eval)
 shared fm fs c = case getValueFromIR c >>= extractValue of
     Just m -> fm m

@@ -310,6 +310,8 @@ bool isFalsy(Ir ir) => !isTruthy(ir);
 
 /// Check value is empty or exists
 bool empty(Ir ir) => switch (ir) {
+  IrNativeValue(value: Value(value: final IMap<Ir, Ir> m)) => m.isEmpty,
+  IrNativeValue(value: Value(value: final ISet<Ir> s)) => s.isEmpty,
   IrObject(:final properties) => properties.isEmpty,
   IrList(:final elements) => elements.isEmpty,
   IrString(value: "") => true,

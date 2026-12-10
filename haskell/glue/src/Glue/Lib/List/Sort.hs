@@ -1,5 +1,7 @@
 module Glue.Lib.List.Sort where
 
+import Data.List qualified as L
+import Data.Text qualified as T
 import Glue.Eval (Eval, throwError)
 import Glue.Eval.Exception
 import Glue.IR (IR (..))
@@ -9,6 +11,7 @@ sort = NativeFunc sortImpl
 
 sortImpl :: IR Eval -> Eval (IR Eval)
 sortImpl listIR = case listIR of
+    String text -> pure $ String $ T.pack $ L.sort $ T.unpack text
     Void -> pure Void
     List xs -> do
         sorted <- sortList xs

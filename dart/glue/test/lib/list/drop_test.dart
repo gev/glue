@@ -83,5 +83,29 @@ void main() {
       final result = runEvalSimple(apply(drop, args), emptyEnv());
       expect(result.isLeft, isTrue);
     });
+
+    test('drops Unicode characters from a string', () {
+      final args = [IrInteger(1), IrString('😀x')];
+      final result = runEvalSimple(apply(drop, args), emptyEnv());
+      result.match((error) => fail('drop failed: $error'), (value) {
+        expect(value.$1, equals(IrString('x')));
+      });
+    });
+
+    test('drops more than the string length', () {
+      final args = [IrInteger(5), IrString('ab')];
+      final result = runEvalSimple(apply(drop, args), emptyEnv());
+      result.match((error) => fail('drop failed: $error'), (value) {
+        expect(value.$1, equals(IrString('')));
+      });
+    });
+
+    test('returns Void for a Void sequence', () {
+      final args = [IrInteger(1), IrVoid()];
+      final result = runEvalSimple(apply(drop, args), emptyEnv());
+      result.match((error) => fail('drop failed: $error'), (value) {
+        expect(value.$1, equals(IrVoid()));
+      });
+    });
   });
 }

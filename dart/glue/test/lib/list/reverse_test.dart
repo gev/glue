@@ -59,5 +59,29 @@ void main() {
       final result = runEvalSimple(apply(reverse, args), emptyEnv());
       expect(result.isLeft, isTrue);
     });
+
+    test('reverses Unicode characters in a string', () {
+      final args = [IrString('😀x')];
+      final result = runEvalSimple(apply(reverse, args), emptyEnv());
+      result.match((error) => fail('reverse failed: $error'), (value) {
+        expect(value.$1, equals(IrString('x😀')));
+      });
+    });
+
+    test('reverses an empty string', () {
+      final args = [IrString('')];
+      final result = runEvalSimple(apply(reverse, args), emptyEnv());
+      result.match((error) => fail('reverse failed: $error'), (value) {
+        expect(value.$1, equals(IrString('')));
+      });
+    });
+
+    test('returns Void for Void', () {
+      final args = [IrVoid()];
+      final result = runEvalSimple(apply(reverse, args), emptyEnv());
+      result.match((error) => fail('reverse failed: $error'), (value) {
+        expect(value.$1, equals(IrVoid()));
+      });
+    });
   });
 }

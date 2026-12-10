@@ -1,6 +1,7 @@
 import 'package:glue/src/eval.dart';
 import 'package:glue/src/eval/exception.dart';
 import 'package:glue/src/ir.dart';
+import 'package:glue/src/lib/list/sequence.dart';
 
 /// Find function - finds first element that satisfies a predicate
 /// Mirrors Haskell Glue.Lib.List.Find.find exactly
@@ -16,7 +17,7 @@ Eval<Ir> findImpl(Ir predicateIr) {
 /// Mirrors Haskell Glue.Lib.List.Find.findIn exactly
 Eval<Ir> Function(Ir) findIn(Ir predicate) {
   return (Ir list) {
-    return switch (list) {
+    return switch (asList(list)) {
       IrVoid() => Eval.pure(IrVoid()),
       IrList(elements: final elements) => findElement(
         predicate,

@@ -1,0 +1,7 @@
+(module tail-test
+    (import test)
+    (import list)
+
+    ;; Test tail function
+    (test "tail rest of list" (lambda () (assert-equal (2 3) (tail (1 2 3)))))
+)

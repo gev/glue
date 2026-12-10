@@ -9,6 +9,7 @@ import Data.Text qualified as T
 import Glue.Eval (Eval, apply, eval, runEvalSimple)
 import Glue.Lib.Builtin.Quote (quote)
 import Glue.IR (IR (..), extractValue, getValueFromIR, hostValue)
+import Glue.Lib.Data (dataModule)
 import Glue.Lib.Collections (collections)
 import Glue.Lib.Collections.Value (CollectionMap, CollectionSet)
 import Glue.Module (ModuleInfo (..), envFromModule)
@@ -26,7 +27,7 @@ instance Arbitrary Key where
               | otherwise = frequency [(5,atom), (1,List <$> resize (min 5 n) (listOf $ gen $ n `div` 3)), (1,Object . M.fromList <$> resize (min 5 n) (listOf $ (,) <$> (T.pack <$> arbitrary) <*> gen (n `div` 3)))]
 
 call :: Text -> [IR Eval] -> IO (IR Eval)
-call name args = case lookup name collections.definitions of
+call name args = case lookup name (collections.definitions <> dataModule.definitions) of
     Nothing -> fail $ "Missing export: " <> show name
     Just f -> invoke f args
 
@@ -34,7 +35,7 @@ invoke :: IR Eval -> [IR Eval] -> IO (IR Eval)
 invoke f args = runEvalSimple (apply f (fmap (\x -> List [Symbol "quote", x]) args)) [M.singleton "quote" quote] >>= either (fail . show) (pure . fst)
 
 reject :: Text -> [IR Eval] -> Expectation
-reject name args = case lookup name collections.definitions of
+reject name args = case lookup name (collections.definitions <> dataModule.definitions) of
     Nothing -> expectationFailure "Missing export"
     Just f -> do
         result <- runEvalSimple (apply f (fmap (\x -> List [Symbol "quote",x]) args)) [M.singleton "quote" quote]
@@ -81,7 +82,7 @@ spec = describe "ffi.collections" do
         pure $ (getValueFromIR freshSet >>= extractValue :: Maybe CollectionSet) == Just HS.empty && (getValueFromIR freshMap >>= extractValue :: Maybe CollectionMap) == Just HM.empty
     it "exposes the module through the evaluator" do
         let expression = List [Symbol "size", List [Symbol "set-from-list", List [Symbol "quote",List [Integer 1,Integer 1,Integer 2]]]]
-        result <- runEvalSimple (eval expression) (M.singleton "quote" quote : envFromModule collections)
+        result <- runEvalSimple (eval expression) (M.singleton "quote" quote : envFromModule collections <> envFromModule dataModule)
         case result of
             Left err -> expectationFailure $ show err
             Right (value,_) -> value `shouldBe` Integer 2

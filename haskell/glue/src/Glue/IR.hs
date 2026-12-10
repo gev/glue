@@ -26,6 +26,8 @@ module Glue.IR (
 ) where
 
 import Data.Dynamic (Dynamic, fromDynamic, toDyn)
+import Data.HashMap.Strict qualified as HM
+import Data.HashSet qualified as HS
 import Data.Hashable (Hashable (..))
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
@@ -190,13 +192,15 @@ isFalsy :: IR m -> Bool
 isFalsy = not . isTruthy
 
 -- Check value is empty or exists
-empty :: IR m -> Bool
+empty :: forall m. Typeable m => IR m -> Bool
 empty = \case
+    NativeValue v | Just m <- extractValue @(HM.HashMap (IR m) (IR m)) v -> HM.null m
+                  | Just s <- extractValue @(HS.HashSet (IR m)) v -> HS.null s
     Object m -> null m
     String "" -> True
     List [] -> True
     Void -> True
     _ -> False
 
-exists :: IR m -> Bool
+exists :: Typeable m => IR m -> Bool
 exists = not . empty

@@ -8,4 +8,4 @@ Eval<Ir> addImpl(Ir key) => Eval.pure(IrNativeFunc(addWith(key)));
 
 Eval<Ir> Function(Ir) addWith(Ir key) =>
     (Ir collection) =>
-        withSet(collection, (s) => Eval.pure(wrapSet(s.add(key))));
+        withSetOrVoid(collection, (s) => Eval.pure(wrapSet(s.add(key))));

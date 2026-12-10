@@ -1,6 +1,7 @@
 import 'package:glue/src/eval.dart';
 import 'package:glue/src/eval/exception.dart';
 import 'package:glue/src/ir.dart';
+import 'package:glue/src/lib/list/sequence.dart';
 
 /// Strict right-to-left fold over a list.
 ///
@@ -28,7 +29,7 @@ Eval<Ir> Function(Ir) foldrInit(Ir funcIr) {
 
 Eval<Ir> Function(Ir) foldrOver(Ir funcIr, Ir initValIr) {
   return (Ir listIr) {
-    return switch (listIr) {
+    return switch (asList(listIr)) {
       IrVoid v => Eval.pure(v),
       IrList(elements: final elements) => _foldrLoop(
         funcIr,
@@ -41,13 +42,9 @@ Eval<Ir> Function(Ir) foldrOver(Ir funcIr, Ir initValIr) {
 }
 
 Eval<Ir> _foldrLoop(Ir funcIr, Ir acc, List<Ir> elements) {
-  if (elements.isEmpty) {
-    return Eval.pure(acc);
+  var result = Eval.pure(acc);
+  for (final element in elements.reversed) {
+    result = result.bind((current) => apply(funcIr, [element, current]));
   }
-  final last = elements.last;
-  final rest = elements.sublist(0, elements.length - 1);
-
-  return _foldrLoop(funcIr, acc, rest).bind((newAcc) {
-    return apply(funcIr, [last, newAcc]);
-  });
+  return result;
 }

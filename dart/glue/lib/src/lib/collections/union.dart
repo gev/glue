@@ -7,9 +7,9 @@ final Ir union = IrNativeFunc(unionImpl);
 Eval<Ir> unionImpl(Ir elements) => Eval.pure(IrNativeFunc(unionWith(elements)));
 
 Eval<Ir> Function(Ir) unionWith(Ir elements) =>
-    (Ir collection) => withSet(
+    (Ir collection) => withSetOrVoid(
       elements,
-      (incoming) => withSet(
+      (incoming) => withSetOrVoid(
         collection,
         (target) => Eval.pure(wrapSet(target.union(incoming))),
       ),

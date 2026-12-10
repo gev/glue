@@ -21,6 +21,9 @@ Eval<Ir> withSet(Ir ir, Eval<Ir> Function(CollectionSet) f) =>
       null => invalid(['set']),
     };
 
+Eval<Ir> withSetOrVoid(Ir ir, Eval<Ir> Function(CollectionSet) f) =>
+    ir is IrVoid ? f(CollectionSet()) : withSet(ir, f);
+
 Eval<Ir> shared(
   Ir ir,
   Eval<Ir> Function(CollectionMap) fm,

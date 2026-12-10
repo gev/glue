@@ -1,6 +1,7 @@
 module Glue.Lib.List.Foldl where
 
 import Control.Monad (foldM)
+import Glue.Lib.List.Sequence (asList)
 import Glue.Eval (Eval, apply, throwError)
 import Glue.Eval.Exception
 import Glue.IR (IR (..))
@@ -28,7 +29,7 @@ foldlInit :: IR Eval -> IR Eval -> Eval (IR Eval)
 foldlInit func initVal = pure $ NativeFunc (foldlOver func initVal)
 
 foldlOver :: IR Eval -> IR Eval -> IR Eval -> Eval (IR Eval)
-foldlOver func initVal list = case list of
+foldlOver func initVal list = case asList list of
     Void -> pure Void
     List xs ->
         -- Strict left-to-right fold accumulating effects/values via foldM

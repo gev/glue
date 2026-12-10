@@ -44,5 +44,21 @@ void main() {
       final result = runEvalSimple(apply(butlast, args), emptyEnv());
       expect(result.isLeft, isTrue);
     });
+
+    test('removes the last Unicode character', () {
+      final args = [IrString('x😀')];
+      final result = runEvalSimple(apply(butlast, args), emptyEnv());
+      result.match((error) => fail('butlast failed: $error'), (value) {
+        expect(value.$1, equals(IrString('x')));
+      });
+    });
+
+    test('returns an empty string for a single character', () {
+      final args = [IrString('😀')];
+      final result = runEvalSimple(apply(butlast, args), emptyEnv());
+      result.match((error) => fail('butlast failed: $error'), (value) {
+        expect(value.$1, equals(IrString('')));
+      });
+    });
   });
 }

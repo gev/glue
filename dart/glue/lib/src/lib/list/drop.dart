@@ -16,6 +16,8 @@ Eval<Ir> dropImpl(Ir countIr) {
 /// Mirrors Haskell Glue.Lib.List.Drop.dropFrom exactly
 Eval<Ir> Function(Ir) dropFrom(Ir countIr) {
   return (Ir listIr) => switch ((countIr, listIr)) {
+    (IrInteger(value: final n), IrString(:final value)) when n >= 0 =>
+      Eval.pure(IrString(String.fromCharCodes(value.runes.skip(n)))),
     (_, IrVoid()) => Eval.pure(IrVoid()),
     (IrInteger(value: final n), IrList(elements: final elements)) =>
       n < 0

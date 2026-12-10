@@ -1,6 +1,7 @@
 import 'package:glue/src/eval.dart';
 import 'package:glue/src/eval/exception.dart';
 import 'package:glue/src/ir.dart';
+import 'package:glue/src/lib/list/sequence.dart';
 
 /// Position function - finds index of first element that satisfies a predicate
 /// Mirrors Haskell Glue.Lib.List.Position.position exactly
@@ -16,7 +17,7 @@ Eval<Ir> positionImpl(Ir predicateIr) {
 /// Mirrors Haskell Glue.Lib.List.Position.positionIn exactly
 Eval<Ir> Function(Ir) positionIn(Ir predicate) {
   return (Ir list) {
-    return switch (list) {
+    return switch (asList(list)) {
       IrVoid() => Eval.pure(IrVoid()),
       IrList(elements: final elements) => findPosition(
         predicate,

@@ -25,9 +25,9 @@ library
     Glue.IR
     Glue.Lib.Bool
     Glue.Lib.Bool.And
-    Glue.Lib.Bool.Empty
+    Glue.Lib.Data.Empty
     Glue.Lib.Bool.Eq
-    Glue.Lib.Bool.Exists
+    Glue.Lib.Data.Exists
     Glue.Lib.Bool.Fallback
     Glue.Lib.Bool.Ge
     Glue.Lib.Bool.Gt
@@ -39,8 +39,11 @@ library
     Glue.Lib.Bool.Not
     Glue.Lib.Bool.Or
     Glue.Lib.Builtin
-    Glue.Lib.Builtin.At
-    Glue.Lib.Builtin.Concat
+    Glue.Lib.Data
+    Glue.Lib.List.Sequence
+    Glue.Lib.List.Insert
+    Glue.Lib.Data.At
+    Glue.Lib.List.Concat
     Glue.Lib.Builtin.Def
     Glue.Lib.Builtin.Do
     Glue.Lib.Builtin.Error
@@ -52,22 +55,21 @@ library
     Glue.Lib.Collections
     Glue.Lib.Collections.Add
     Glue.Lib.Collections.Clear
-    Glue.Lib.Collections.Contains
+    Glue.Lib.Data.Contains
     Glue.Lib.Collections.Difference
     Glue.Lib.Collections.Elements
-    Glue.Lib.Collections.Empty
     Glue.Lib.Collections.EmptyMap
     Glue.Lib.Collections.EmptySet
     Glue.Lib.Collections.Entries
-    Glue.Lib.Collections.Get
+    Glue.Lib.Data.Get
     Glue.Lib.Collections.Intersection
     Glue.Lib.Collections.Keys
     Glue.Lib.Collections.MapFromList
-    Glue.Lib.Collections.Merge
+    Glue.Lib.Data.Merge
     Glue.Lib.Collections.Put
-    Glue.Lib.Collections.Remove
+    Glue.Lib.Data.Remove
     Glue.Lib.Collections.SetFromList
-    Glue.Lib.Collections.Size
+    Glue.Lib.Data.Size
     Glue.Lib.Collections.Subset
     Glue.Lib.Collections.Union
     Glue.Lib.Collections.Value
@@ -88,12 +90,10 @@ library
     Glue.Lib.List.Last
     Glue.Lib.List.Length
     Glue.Lib.List.Map
-    Glue.Lib.List.Member
     Glue.Lib.List.Partition
     Glue.Lib.List.Position
     Glue.Lib.List.Prepend
     Glue.Lib.List.Range
-    Glue.Lib.List.Remove
     Glue.Lib.List.Reverse
     Glue.Lib.List.Sort
     Glue.Lib.List.Tail
@@ -178,6 +178,7 @@ test-suite glue-test
     Glue.IR.NativeValue.GettersSpec
     Glue.IR.NativeValueSpec
     Glue.IR.SpecialSpec
+    Glue.Lib.DataSpec
     Glue.Lib.Bool.EqSpec
     Glue.Lib.Bool.GeSpec
     Glue.Lib.Bool.GtSpec
@@ -187,7 +188,7 @@ test-suite glue-test
     Glue.Lib.Bool.LtSpec
     Glue.Lib.Bool.NeSpec
     Glue.Lib.Bool.NotSpec
-    Glue.Lib.Builtin.ConcatSpec
+    Glue.Lib.List.ConcatSpec
     Glue.Lib.Builtin.DefSpec
     Glue.Lib.Builtin.ImportSpec
     Glue.Lib.Builtin.LambdaSpec
@@ -203,13 +204,15 @@ test-suite glue-test
     Glue.Lib.List.FlattenSpec
     Glue.Lib.List.HeadSpec
     Glue.Lib.List.LastSpec
+    Glue.Lib.List.InsertSpec
     Glue.Lib.List.LengthSpec
     Glue.Lib.List.MapSpec
-    Glue.Lib.List.MemberSpec
+    Glue.Lib.Data.MergeSpec
+    Glue.Lib.Data.ContainsSpec
     Glue.Lib.List.PartitionSpec
     Glue.Lib.List.PositionSpec
     Glue.Lib.List.PrependSpec
-    Glue.Lib.List.RemoveSpec
+    Glue.Lib.Data.RemoveSpec
     Glue.Lib.List.ReverseSpec
     Glue.Lib.List.SortSpec
     Glue.Lib.List.TailSpec
