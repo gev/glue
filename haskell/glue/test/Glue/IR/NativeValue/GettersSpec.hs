@@ -39,7 +39,7 @@ spec = describe "Value property getters" do
                 hostVal = hostValueWithProps person getters
                 hostIr = NativeValue hostVal :: IR Eval
                 env = E.defineVar "person" hostIr E.emptyEnv
-                dottedIr = DottedSymbol "peraon.age" ["person", "age"] :: IR Eval
+                dottedIr = DottedSymbol "person.age" ["person", "age"] :: IR Eval
 
             result <- runEvalSimple (eval dottedIr) env
             case result of
