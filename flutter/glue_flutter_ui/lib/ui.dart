@@ -60,6 +60,7 @@ import 'package:glue_flutter_ui/src/widgets/expanded.dart';
 import 'package:glue_flutter_ui/src/widgets/fitted_box.dart';
 import 'package:glue_flutter_ui/src/widgets/grid_view.dart';
 import 'package:glue_flutter_ui/src/widgets/hero.dart';
+import 'package:glue_flutter_ui/src/widgets/hero_mode.dart';
 import 'package:glue_flutter_ui/src/widgets/icon.dart';
 import 'package:glue_flutter_ui/src/widgets/image.dart';
 import 'package:glue_flutter_ui/src/widgets/image_filtered.dart';
@@ -104,6 +105,7 @@ final ModuleInfo uiCoreModule = nativeModule('ffi.ui.core', [
   ('image-network', imageNetwork),
   ('indexed-stack', indexedStack),
   ('hero', hero),
+  ('hero-mode', heroMode),
   ('list-view', listView),
   ('opacity', opacity),
   ('padding', padding),
