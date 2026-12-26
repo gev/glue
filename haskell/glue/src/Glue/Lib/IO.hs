@@ -8,7 +8,7 @@ import Glue.Module (ModuleInfo, nativeModule)
 io :: ModuleInfo Eval
 io =
     nativeModule
-        "ffi.io"
+        "io"
         [ ("print", printFunc)
         , ("println", println)
         , ("read-line", readLine)

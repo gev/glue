@@ -1,4 +1,4 @@
 (module builtin
     (export def lambda \ do error try quote list # void _)
-    (import ffi.builtin)
+    (import builtin)
 )

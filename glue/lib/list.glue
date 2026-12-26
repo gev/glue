@@ -1,4 +1,4 @@
 (module list
     (export concat insert append but-last drop filter find flatten foldl foldr head last length map partition position prepend range reverse sort tail take zip zip-with)
-    (import ffi.list)
+    (import list)
 )

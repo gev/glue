@@ -13,7 +13,7 @@ import 'package:glue/src/module.dart';
 
 /// The builtin module containing all special forms
 /// Mirrors Haskell Glue.Lib.Builtin.builtin exactly
-final ModuleInfo builtinModule = nativeModule('ffi.builtin', [
+final ModuleInfo builtinModule = nativeModule('builtin', [
   ('def', def),
   ('lambda', lambda),
   ('\\', lambda),

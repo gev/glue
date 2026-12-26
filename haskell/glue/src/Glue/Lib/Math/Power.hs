@@ -9,7 +9,7 @@ import Glue.Module (ModuleInfo, nativeModule)
 power :: ModuleInfo Eval
 power =
     nativeModule
-        "ffi.math.power"
+        "math.power"
         [ ("exp", Exp.exp)
         , ("pow", Pow.pow)
         , ("sqrt", Sqrt.sqrt)

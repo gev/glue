@@ -29,7 +29,7 @@ import 'package:glue/src/module.dart';
 
 /// The list module containing all list functions
 /// Mirrors Haskell Glue.Lib.List.list exactly
-final ModuleInfo listModule = nativeModule('ffi.list', [
+final ModuleInfo listModule = nativeModule('list', [
   // Core list operations
   ('concat', concat),
   ('insert', insert),

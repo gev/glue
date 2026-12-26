@@ -7,7 +7,7 @@ import 'package:glue/src/module.dart';
 
 /// The io module containing all IO functions
 /// Mirrors Haskell Glue.Lib.IO.io exactly
-final ModuleInfo ioModule = nativeModule('ffi.io', [
+final ModuleInfo ioModule = nativeModule('io', [
   ('print', printFunc),
   ('println', println),
   ('read-line', readLine),

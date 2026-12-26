@@ -225,7 +225,7 @@ The same Glue UI code runs on any supported framework without modification.
 Single Glue codebase can target mobile (Flutter), web (React), and desktop (Flutter/Electron).
 
 ### Component Libraries
-Third-party component libraries can implement the `ffi.ui` interface for custom components.
+Third-party component libraries can implement the `ui` interface for custom components.
 
 
 
@@ -263,4 +263,4 @@ Third-party component libraries can implement the `ffi.ui` interface for custom 
 
 ## Conclusion
 
-The `ffi.ui` module represents a paradigm shift in UI development - moving from framework-specific APIs to a universal, framework-agnostic UI description language. By leveraging Glue's formal semantics and evaluation model, UI development becomes more declarative, type-safe, and portable across platforms and frameworks.
+The `ui` module represents a paradigm shift in UI development - moving from framework-specific APIs to a universal, framework-agnostic UI description language. By leveraging Glue's formal semantics and evaluation model, UI development becomes more declarative, type-safe, and portable across platforms and frameworks.

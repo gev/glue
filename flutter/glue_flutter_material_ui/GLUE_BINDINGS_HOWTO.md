@@ -195,7 +195,7 @@ Register all functions and objects in the native module:
 
 ```dart
 /// The ui module containing all UI functions and enum objects
-final ModuleInfo ui = nativeModule('ffi.ui', [
+final ModuleInfo ui = nativeModule('ui', [
   // Core widget functions
   ('text', text),
   ('button', button),

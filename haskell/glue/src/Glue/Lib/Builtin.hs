@@ -14,7 +14,7 @@ import Glue.Module (ModuleInfo, nativeModule)
 builtin :: ModuleInfo Eval
 builtin =
     nativeModule
-        "ffi.builtin"
+        "builtin"
         [ ("def", def)
         , ("lambda", lambda)
         , ("\\", lambda)

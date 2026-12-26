@@ -77,7 +77,7 @@ import 'package:glue_flutter_material_ui/src/widgets/time_picker_dialog.dart';
 import 'package:glue_flutter_material_ui/src/widgets/tooltip.dart';
 import 'package:glue_flutter_material_ui/src/widgets/user_accounts_drawer_header.dart';
 
-final ModuleInfo uiMaterialModule = nativeModule('ffi.ui.material', [
+final ModuleInfo uiMaterialModule = nativeModule('ui.material', [
   // Material widgets
   ('app-bar', appBar),
   ('scaffold', scaffold),

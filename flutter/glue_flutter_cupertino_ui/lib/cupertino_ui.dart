@@ -18,7 +18,7 @@ import 'package:glue_flutter_cupertino_ui/src/widgets/cupertino_tab_bar.dart';
 import 'package:glue_flutter_cupertino_ui/src/widgets/cupertino_text_field.dart';
 import 'package:glue_flutter_cupertino_ui/src/widgets/cupertino_timer_picker.dart';
 
-final ModuleInfo uiCupertinoModule = nativeModule('ffi.ui.cupertino', [
+final ModuleInfo uiCupertinoModule = nativeModule('ui.cupertino', [
   // Cupertino widget functions
   ('cupertino-button', cupertinoButton),
   ('cupertino-activity-indicator', cupertinoActivityIndicator),

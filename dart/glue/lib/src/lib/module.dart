@@ -6,6 +6,6 @@ import 'package:glue/src/module.dart';
 
 /// The Module module containing all special forms
 /// Mirrors Haskell Glue.Lib.Module exactly
-final ModuleInfo moduleModule = nativeModule('ffi.module', [
+final ModuleInfo moduleModule = nativeModule('module', [
   ('import', importForm),
 ]);

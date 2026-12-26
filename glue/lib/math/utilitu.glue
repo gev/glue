@@ -1,12 +1,12 @@
 (module math.utility
-    (import ffi.math.utility)
+    (import math.utility)
     
     ;; Math utility operations
-    (def abs ffi.math.utility.abs)
-    (def floor ffi.math.utility.floor)
-    (def ceil ffi.math.utility.ceil)
-    (def round ffi.math.utility.round)
-    (def trunc ffi.math.utility.trunc)
-    (def min ffi.math.utility.min)
-    (def max ffi.math.utility.max)
+    (def abs math.utility.abs)
+    (def floor math.utility.floor)
+    (def ceil math.utility.ceil)
+    (def round math.utility.round)
+    (def trunc math.utility.trunc)
+    (def min math.utility.min)
+    (def max math.utility.max)
 )

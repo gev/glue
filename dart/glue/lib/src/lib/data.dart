@@ -8,7 +8,7 @@ import 'package:glue/src/lib/data/remove.dart' as remove_op;
 import 'package:glue/src/lib/data/size.dart' as size_op;
 import 'package:glue/src/module.dart';
 
-final ModuleInfo dataModule = nativeModule('ffi.data', [
+final ModuleInfo dataModule = nativeModule('data', [
   ('at', at_op.at),
   ('@', at_op.at),
   ('contains?', contains_op.contains),

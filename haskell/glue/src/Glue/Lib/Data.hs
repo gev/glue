@@ -13,7 +13,7 @@ import Glue.Lib.Data.Size qualified as Size
 
 dataModule :: ModuleInfo Eval
 dataModule =
-    nativeModule "ffi.data"
+    nativeModule "data"
         [ ("at", At.at)
         , ("@", At.at)
         , ("contains?", Contains.contains)

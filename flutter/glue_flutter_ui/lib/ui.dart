@@ -84,7 +84,7 @@ import 'package:glue_flutter_ui/src/widgets/stack.dart';
 import 'package:glue_flutter_ui/src/widgets/text.dart';
 import 'package:glue_flutter_ui/src/widgets/wrap.dart';
 
-final ModuleInfo uiCoreModule = nativeModule('ffi.ui.core', [
+final ModuleInfo uiCoreModule = nativeModule('ui.core', [
   // Core widget functions
   ('align', align),
   ('animated-positioned', animatedPositioned),

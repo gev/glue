@@ -19,7 +19,7 @@ import Glue.Module (ModuleInfo, nativeModule)
 bool :: ModuleInfo Eval
 bool =
     nativeModule
-        "ffi.bool"
+        "bool"
         [ ("true", Bool True)
         , ("false", Bool False)
         , ("eq", eq)

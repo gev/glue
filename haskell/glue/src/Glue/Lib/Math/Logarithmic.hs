@@ -9,7 +9,7 @@ import Glue.Module (ModuleInfo, nativeModule)
 logarithmic :: ModuleInfo Eval
 logarithmic =
     nativeModule
-        "ffi.math.logarithmic"
+        "math.logarithmic"
         [ ("ln", Ln.ln)
         , ("lg", Lg.lg)
         , ("log", Log.log)

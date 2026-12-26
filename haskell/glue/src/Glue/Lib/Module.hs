@@ -7,6 +7,6 @@ import Glue.Module (ModuleInfo, nativeModule)
 moduleModule :: ModuleInfo Eval
 moduleModule =
     nativeModule
-        "ffi.module"
+        "module"
         [ ("import", importForm)
         ]

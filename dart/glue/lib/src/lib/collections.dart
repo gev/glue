@@ -15,7 +15,7 @@ import 'package:glue/src/lib/collections/union.dart';
 import 'package:glue/src/lib/collections/values.dart';
 import 'package:glue/src/module.dart';
 
-final ModuleInfo collectionsModule = nativeModule('ffi.collections', [
+final ModuleInfo collectionsModule = nativeModule('collections', [
   ('empty-map', emptyMap),
   ('empty-set', emptySet),
   ('set-from-list', setFromList),

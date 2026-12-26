@@ -18,7 +18,7 @@ import 'package:glue/src/module.dart';
 
 /// The bool module containing all boolean functions and special forms
 /// Mirrors Haskell Glue.Lib.Bool.bool exactly
-final ModuleInfo boolModule = nativeModule('ffi.bool', [
+final ModuleInfo boolModule = nativeModule('bool', [
   ('true', IrBool(true)),
   ('false', IrBool(false)),
   ('eq', eq),

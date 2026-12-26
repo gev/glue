@@ -8,7 +8,7 @@ import 'package:glue/src/module.dart';
 
 /// The power module containing exponential and power operations
 /// Mirrors Haskell Glue.Lib.Math.Power.power exactly
-final ModuleInfo powerModule = nativeModule('ffi.math.power', [
+final ModuleInfo powerModule = nativeModule('math.power', [
   // Exponential function
   ('exp', exp),
 

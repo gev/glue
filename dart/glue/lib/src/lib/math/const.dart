@@ -8,7 +8,7 @@ import 'package:glue/src/module.dart';
 
 /// The const module containing mathematical constants
 /// Mirrors Haskell Glue.Lib.Math.Const.const exactly
-final ModuleInfo constModule = nativeModule('ffi.math.const', [
+final ModuleInfo constModule = nativeModule('math.const', [
   ('e', IrFloat(math.e)),
   ('infinity', IrFloat(double.infinity)),
   ('minus-infinity', IrFloat(-double.infinity)),

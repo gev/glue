@@ -21,7 +21,7 @@ import Glue.Module (ModuleInfo, nativeModule)
 collections :: ModuleInfo Eval
 collections =
     nativeModule
-        "ffi.collections"
+        "collections"
         [ ("empty-set", EmptySet.emptySet)
         , ("set-from-list", SetFromList.setFromList)
         , ("empty-map", EmptyMap.emptyMap)

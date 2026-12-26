@@ -14,7 +14,7 @@ import Glue.Module (ModuleInfo, nativeModule)
 utility :: ModuleInfo Eval
 utility =
     nativeModule
-        "ffi.math.utility"
+        "math.utility"
         [ ("abs", Abs.abs)
         , ("ceil", Ceil.ceil)
         , ("floor", Floor.floor)

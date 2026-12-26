@@ -90,7 +90,7 @@ void property(String description, void Function(Random) check) {
 }
 
 void main() {
-  group('ffi.collections', () {
+  group('collections', () {
     test('exports evaluable empty constructors without shadowing list map', () {
       expect(collectionsModule.exports, isNot(contains('map')));
       expect(collectionsModule.exports, isNot(contains('set')));

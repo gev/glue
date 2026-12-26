@@ -30,7 +30,7 @@ import Glue.Module (ModuleInfo, nativeModule)
 list :: ModuleInfo Eval
 list =
     nativeModule
-        "ffi.list"
+        "list"
         [ ("concat", Concat.concat)
         , ("insert", Insert.insert)
         , ("append", append)

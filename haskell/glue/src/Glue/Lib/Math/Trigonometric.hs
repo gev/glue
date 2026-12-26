@@ -12,7 +12,7 @@ import Glue.Module (ModuleInfo, nativeModule)
 trigonometric :: ModuleInfo Eval
 trigonometric =
     nativeModule
-        "ffi.math.trigonometric"
+        "math.trigonometric"
         [ ("sin", Sin.sin)
         , ("cos", Cos.cos)
         , ("tan", Tan.tan)

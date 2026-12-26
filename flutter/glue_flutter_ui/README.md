@@ -129,7 +129,7 @@ Material Design color constants:
 ## Architecture
 
 ### Module System
-Glue Flutter implements the `ffi.ui` module, providing a consistent API across different UI frameworks.
+Glue Flutter implements the `ui` module, providing a consistent API across different UI frameworks.
 
 ### Widget Creation
 Widgets are created through native functions that:

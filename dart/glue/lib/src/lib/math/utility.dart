@@ -12,7 +12,7 @@ import 'package:glue/src/module.dart';
 
 /// The utility module containing mathematical utility functions
 /// Mirrors Haskell Glue.Lib.Math.Utility.utility exactly
-final ModuleInfo utilityModule = nativeModule('ffi.math.utility', [
+final ModuleInfo utilityModule = nativeModule('math.utility', [
   // Absolute value
   ('abs', abs),
 

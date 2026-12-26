@@ -7,7 +7,7 @@ import Glue.Module (ModuleInfo, nativeModule)
 const :: ModuleInfo Eval
 const =
     nativeModule
-        "ffi.math.const"
+        "math.const"
         [ ("e", Float (exp 1))
         , ("infinity", Float (1 / 0))
         , ("minus-infinity", Float ((-1) / 0))

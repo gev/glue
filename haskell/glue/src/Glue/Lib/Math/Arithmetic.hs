@@ -11,7 +11,7 @@ import Glue.Module (ModuleInfo, nativeModule)
 arithmetic :: ModuleInfo Eval
 arithmetic =
     nativeModule
-        "ffi.math.arithmetic"
+        "math.arithmetic"
         [ ("+", Add.add)
         , ("add", Add.add)
         , ("-", Sub.sub)

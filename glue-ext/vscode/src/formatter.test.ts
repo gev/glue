@@ -120,33 +120,33 @@ function testFormatter() {
 
     // Test 5: User's case with nested def
     const input5 = `(module math.arithmetic
-    (import ffi.math.arithmetic)
+    (import math.arithmetic)
 
     ;; Arithmetic operations
-    (def add ffi.math.arithmetic.add)
+    (def add math.arithmetic.add)
     (def + add)
-    (def sub ffi.math.arithmetic.sub)
+    (def sub math.arithmetic.sub)
     (def - sub)
-    (def mul ffi.math.arithmetic.mul)
+    (def mul math.arithmetic.mul)
     (def * mul)
-    (def div ffi.math.arithmetic.div)
+    (def div math.arithmetic.div)
     (def /
     (div d))
-(def mod ffi.math.arithmetic.mod) (def % mod))`;
+(def mod math.arithmetic.mod) (def % mod))`;
     const expected5 = `(module math.arithmetic
-    (import ffi.math.arithmetic)
+    (import math.arithmetic)
 
     ;; Arithmetic operations
-    (def add ffi.math.arithmetic.add)
+    (def add math.arithmetic.add)
     (def + add)
-    (def sub ffi.math.arithmetic.sub)
+    (def sub math.arithmetic.sub)
     (def - sub)
-    (def mul ffi.math.arithmetic.mul)
+    (def mul math.arithmetic.mul)
     (def * mul)
-    (def div ffi.math.arithmetic.div)
+    (def div math.arithmetic.div)
     (def /
         (div d))
-    (def mod ffi.math.arithmetic.mod) (def % mod))`;
+    (def mod math.arithmetic.mod) (def % mod))`;
     const doc5 = new MockTextDocument(input5);
     const edits5 = formatGlueDocument(doc5 as any, mockVscodeParam);
     const result5 = applyEdits(input5, edits5);

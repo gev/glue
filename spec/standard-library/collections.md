@@ -1,6 +1,6 @@
 # Collections module
 
-The native module `ffi.collections` provides immutable runtime maps and sets in Haskell and Dart. Haskell hosts expose `Glue.Lib.Collections.collections`; Dart hosts import `package:glue/lib/collections.dart` and expose `collectionsModule` through the existing module environment or registration machinery.
+The native module `collections` provides immutable runtime maps and sets in Haskell and Dart. Haskell hosts expose `Glue.Lib.Collections.collections`; Dart hosts import `package:glue/lib/collections.dart` and expose `collectionsModule` through the existing module environment or registration machinery.
 
 In Haskell, `empty-set` returns a `NativeValue` wrapping `HashSet (IR Eval)`. `empty-map` returns a `NativeValue` wrapping `HashMap (IR Eval) (IR Eval)`. Haskell integrations use `getValueFromIR` followed by `extractValue` from `Glue.IR` for typed access. Collection updates use persistent Haskell data structures.
 
@@ -10,40 +10,40 @@ Arguments below are written in application order. Functions with multiple argume
 
 ### Constructors
 
-| Function | Behavior |
-| --- | --- |
-| `empty-set` | Evaluate to an empty native set using `Evaluable`. |
-| `empty-map` | Evaluate to an empty native map using `Evaluable`. |
-| `set-from-list values` | Create a native set from an IR list of elements, removing duplicates according to key equality. An empty list creates an empty set. |
+| Function                | Behavior                                                                                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `empty-set`             | Evaluate to an empty native set using `Evaluable`.                                                                                                                              |
+| `empty-map`             | Evaluate to an empty native map using `Evaluable`.                                                                                                                              |
+| `set-from-list values`  | Create a native set from an IR list of elements, removing duplicates according to key equality. An empty list creates an empty set.                                             |
 | `map-from-list entries` | Create a native map from an IR list of two-element lists containing a key and value. Later entries replace earlier entries with equal keys. An empty list creates an empty map. |
 
 Shared lookup, membership, removal, merge and counts are defined in the [data module](data.md).
 
 ### Map and set functions
 
-| Function | Behavior |
-| --- | --- |
+| Function           | Behavior                                     |
+| ------------------ | -------------------------------------------- |
 | `clear collection` | Return an empty collection of the same kind. |
 
 ### Map functions
 
-| Function | Behavior |
-| --- | --- |
+| Function            | Behavior                                                             |
+| ------------------- | -------------------------------------------------------------------- |
 | `put key value map` | Return a map with the entry inserted or its existing value replaced. |
-| `keys map` | Return an IR list of keys. |
-| `values map` | Return an IR list of values. |
-| `entries map` | Return an IR list of two-element key/value lists. |
+| `keys map`          | Return an IR list of keys.                                           |
+| `values map`        | Return an IR list of values.                                         |
+| `entries map`       | Return an IR list of two-element key/value lists.                    |
 
 ### Set functions
 
-| Function | Behavior |
-| --- | --- |
-| `add value set` | Return a set including the value. Adding an equal existing element leaves its contents unchanged. |
-| `elements set` | Return an IR list of elements. |
-| `union elements collection` | Return a set containing elements from either set. |
-| `intersection elements collection` | Return a set containing elements present in both sets. |
-| `difference exclusions collection` | Return a set containing elements in the collection that are absent from exclusions. |
-| `subset? candidate collection` | Return whether every element of the candidate set is present in the collection. |
+| Function                           | Behavior                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `add value set`                    | Return a set including the value. Adding an equal existing element leaves its contents unchanged. |
+| `elements set`                     | Return an IR list of elements.                                                                    |
+| `union elements collection`        | Return a set containing elements from either set.                                                 |
+| `intersection elements collection` | Return a set containing elements present in both sets.                                            |
+| `difference exclusions collection` | Return a set containing elements in the collection that are absent from exclusions.               |
+| `subset? candidate collection`     | Return whether every element of the candidate set is present in the collection.                   |
 
 ### Operation semantics
 
