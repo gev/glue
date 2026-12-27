@@ -13,7 +13,7 @@ trees.
 module Logic.Prolog.Unification (unify) where
 
 import Logic.Prolog.Substitution (Substitution)
-import Logic.Prolog.Term (Term (..), Variable)
+import Logic.Prolog.Term (Term (..), Variable, closed, open)
 
 {- | Extend the current substitution, if possible, so that the two terms
 become identical. 'Nothing' means no finite-tree unifier exists.
@@ -41,10 +41,21 @@ unify substitution left right =
             | leftName == rightName && length leftArgs == length rightArgs ->
                 unifyPairs substitution (zip leftArgs rightArgs)
             | otherwise -> Nothing
+        (Sequence xs tx, Sequence ys ty) -> match substitution xs tx ys ty
         -- Different term constructors (for example, an atom and a structure)
         -- cannot denote the same syntactic term in this model.
         _ -> Nothing
   where
+    -- Match the shared prefix once, then bind the shorter side's tail.
+    match s (x:xs) tx (y:ys) ty = do
+        s' <- unify s x y
+        match s' xs tx ys ty
+    match s [] Nothing [] Nothing = Just s
+    match s [] (Just t) ys ty = unify s t (suffix ys ty)
+    match s xs tx [] (Just t) = unify s (suffix xs tx) t
+    match _ _ _ _ _ = Nothing
+    suffix xs = maybe (closed xs) (open xs)
+
     bind variable term
         -- Reject X = f(X): satisfying it would require an infinite term
         -- f(f(f(...))).
@@ -68,6 +79,7 @@ is decomposed into argument equations.
 walk :: Substitution symbol -> Term symbol -> Term symbol
 walk substitution term =
     case term of
+        Sequence [] (Just t) -> walk substitution t
         Var variable ->
             case lookup variable substitution of
                 Nothing -> term
@@ -82,4 +94,5 @@ occursIn substitution variable term =
     case walk substitution term of
         Var other -> variable == other
         Atom _ -> False
+        Sequence xs t -> any (occursIn substitution variable) xs || any (occursIn substitution variable) t
         Struct _ arguments -> any (occursIn substitution variable) arguments

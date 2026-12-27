@@ -18,7 +18,7 @@ import Logic.Prolog.Goal (Goal (..))
 import Logic.Prolog.Predicate (Predicate (..))
 import Logic.Prolog.Program (Program (..))
 import Logic.Prolog.Substitution (Substitution, reify)
-import Logic.Prolog.Term (Term (..))
+import Logic.Prolog.Term (Term (..), closed)
 import Logic.Prolog.Unification (unify)
 import Logic.Prolog.Variable (Variable (..))
 
@@ -42,26 +42,22 @@ resolve programValue (goal : rest) substitution nextVariable =
             case unify substitution left right of
                 Nothing -> []
                 Just substitution' -> resolve programValue rest substitution' nextVariable
-        Member cons _ element values ->
+        Member element values ->
             let candidates term = case reify term substitution of
-                    Struct name [headTerm, tailTerm] | name == cons ->
-                        headTerm : candidates tailTerm
+                    Sequence xs _ -> xs
                     _ -> []
              in concatMap
                     (\candidate -> case unify substitution element candidate of
                         Nothing -> []
                         Just substitution' -> resolve programValue rest substitution' nextVariable)
                     (candidates values)
-        Permute cons nil input output ->
+        Permute input output ->
             let unpack term = case reify term substitution of
-                    Atom name | name == nil -> Just []
-                    Struct name [headTerm, tailTerm] | name == cons ->
-                        (headTerm :) <$> unpack tailTerm
+                    Sequence xs Nothing -> Just xs
                     _ -> Nothing
-                pack = foldr (\headTerm tailTerm -> Struct cons [headTerm, tailTerm]) (Atom nil)
                 enumerate values target =
                     concatMap
-                        (\values' -> case unify substitution target (pack values') of
+                        (\values' -> case unify substitution target (closed values') of
                             Nothing -> []
                             Just substitution' -> resolve programValue rest substitution' nextVariable)
                         (permutations values)
@@ -136,14 +132,14 @@ freshenGoal variables nextVariable goal =
         Call predicateValue ->
             let (predicateValue', variables', nextVariable') = freshenPredicate variables nextVariable predicateValue
              in (Call predicateValue', variables', nextVariable')
-        Member cons nil element values ->
+        Member element values ->
             let (element', variables', nextVariable') = freshenTerm variables nextVariable element
                 (values', variables'', nextVariable'') = freshenTerm variables' nextVariable' values
-             in (Member cons nil element' values', variables'', nextVariable'')
-        Permute cons nil input output ->
+             in (Member element' values', variables'', nextVariable'')
+        Permute input output ->
             let (input', variables', nextVariable') = freshenTerm variables nextVariable input
                 (output', variables'', nextVariable'') = freshenTerm variables' nextVariable' output
-             in (Permute cons nil input' output', variables'', nextVariable'')
+             in (Permute input' output', variables'', nextVariable'')
         Unify left right ->
             let (left', variables', nextVariable') = freshenTerm variables nextVariable left
                 (right', variables'', nextVariable'') = freshenTerm variables' nextVariable' right
@@ -183,3 +179,10 @@ freshenTerm variables nextVariable term =
         Struct name arguments ->
             let (arguments', variables', nextVariable') = freshenTerms variables nextVariable arguments
              in (Struct name arguments', variables', nextVariable')
+        Sequence xs t ->
+            let (xs', vars, next) = freshenTerms variables nextVariable xs
+             in case t of
+                    Nothing -> (closed xs', vars, next)
+                    Just tailTerm ->
+                        let (t', vars', next') = freshenTerm vars next tailTerm
+                         in (Sequence xs' (Just t'), vars', next')

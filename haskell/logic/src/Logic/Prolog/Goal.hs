@@ -20,10 +20,10 @@ data Goal symbol
       Call (Predicate symbol)
     | -- | Require two terms to denote the same object; success may bind variables.
       Unify (Term symbol) (Term symbol)
-    | -- | Permute a finite list encoded with the given cons and nil symbols.
-      Permute symbol symbol (Term symbol) (Term symbol)
+    | -- | Permute a finite list of terms.
+      Permute (Term symbol) (Term symbol)
     | -- | Find an element in the known spine of a list.
-      Member symbol symbol (Term symbol) (Term symbol)
+      Member (Term symbol) (Term symbol)
     deriving stock (Eq, Show)
 
 -- | State a relation call as a proof obligation.

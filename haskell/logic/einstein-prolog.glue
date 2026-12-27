@@ -1,5 +1,5 @@
 (do
-    ; Terms in predicate, goal, and term are read as logic syntax.
+    ; Goals read their arguments as logic terms.
     ; Each clause shares its ?names. Each _ is an independent variable.
 
     ; Glue values for the atoms returned by solve.

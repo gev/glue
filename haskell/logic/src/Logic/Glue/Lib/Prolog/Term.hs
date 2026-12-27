@@ -1,4 +1,4 @@
-module Logic.Glue.Lib.Prolog.Term (decodeTerm, term, decodePredicate, goal, permute, member) where
+module Logic.Glue.Lib.Prolog.Term (decodeTerm, decodePredicate, goal, permute, member) where
 
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -33,11 +33,11 @@ decodeList :: [GlueIR] -> Eval (Term.Term Text)
 decodeList values = do
     let (heads, rest) = break isTail values
     tailTerm <- case rest of
-        [] -> pure (Term.Atom "nil")
-        [Symbol "|", tailExpr] -> decodeTerm tailExpr
+        [] -> pure Nothing
+        [Symbol "|", tailExpr] -> Just <$> decodeTerm tailExpr
         _ -> bad ["list tail as | followed by one term"] (List rest)
     terms <- mapM decodeTerm heads
-    pure $ foldr (\headTerm tailValue -> Term.Struct "cons" [headTerm, tailValue]) tailTerm terms
+    pure $ maybe (Term.closed terms) (Term.open terms) tailTerm
   where
     isTail (Symbol "|") = True
     isTail _ = False
@@ -47,24 +47,19 @@ decodePredicate (Symbol name : arguments)
     | not (T.isPrefixOf "?" name) = predicate name <$> mapM decodeTerm arguments
 decodePredicate arguments = bad ["predicate name followed by logic terms"] (List arguments)
 
-term :: GlueIR
-term = Special $ \case
-    [raw] -> wrap . LogicTermValue <$> decodeTerm raw
-    args -> bad ["one logic term"] (List args)
-
 -- | Build a goal directly from a relation name and its terms.
 goal :: GlueIR
 goal = Special $ \args -> do
     p <- decodePredicate args
     pure $ wrap $ LogicGoalValue (Goal.Call p)
 
--- | Permute a finite list in the example's cons/nil representation.
+-- | Permute a finite list.
 permute :: GlueIR
 permute = Special $ \case
     [input, output] -> do
         inputTerm <- decodeTerm input
         outputTerm <- decodeTerm output
-        pure $ wrap $ LogicGoalValue (Goal.Permute "cons" "nil" inputTerm outputTerm)
+        pure $ wrap $ LogicGoalValue (Goal.Permute inputTerm outputTerm)
     args -> bad ["two list terms"] (List args)
 
 -- | Find an element in the known portion of a logical list.
@@ -73,5 +68,5 @@ member = Special $ \case
     [element, values] -> do
         elementTerm <- decodeTerm element
         valuesTerm <- decodeTerm values
-        pure $ wrap $ LogicGoalValue (Goal.Member "cons" "nil" elementTerm valuesTerm)
+        pure $ wrap $ LogicGoalValue (Goal.Member elementTerm valuesTerm)
     args -> bad ["an element and a list"] (List args)

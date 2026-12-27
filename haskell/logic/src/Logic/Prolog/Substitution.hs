@@ -14,7 +14,7 @@ module Logic.Prolog.Substitution (
 )
 where
 
-import Logic.Prolog.Term (Term (..), Variable)
+import Logic.Prolog.Term (Term (..), Variable, closed, open)
 
 {- | Association-list representation of a finite logical substitution.
 Repeated bindings may form chains; the first matching binding is followed
@@ -29,6 +29,9 @@ applySubstitution :: Substitution symbol -> Term symbol -> Term symbol
 applySubstitution substitution term =
     case walk substitution term of
         Struct name arguments -> Struct name (map (applySubstitution substitution) arguments)
+        Sequence xs t ->
+            let values = map (applySubstitution substitution) xs
+             in maybe (closed values) (open values . applySubstitution substitution) t
         resolved -> resolved
 
 {- | Read an answer by applying its substitution to a query term. Unbound

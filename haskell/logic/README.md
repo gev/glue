@@ -27,13 +27,13 @@ drinker and the zebra owner.
 
 ## Prolog syntax in Glue
 
-The Prolog bindings read terms directly in `predicate`, `goal`, `equal`,
-and `term`. A symbol beginning with `?` denotes a named variable, and
+The Prolog bindings read terms directly in `fact`, rule heads, `goal`, `equal`,
+`member`, and `permute`. A symbol beginning with `?` denotes a named variable, and
 `_` denotes a fresh anonymous variable. Other symbols denote atoms.
 A parenthesized term is a logical list, such as `(a b)` or `()`.
 A final `| ?tail` supplies the remaining list, as in `(?head | ?tail)`.
 Use `(struct name args...)` for a compound term. The decoder translates
-lists to the solver's cons and nil representation.
+lists to `Sequence [Term symbol] (Maybe (Term symbol))`. Use `closed [x,y]` for a complete list or `open [x,y] rest` for an open list. The goals `Member item values` and `Permute input output` take two terms each.
 
 ```lisp
 (rule
@@ -48,10 +48,12 @@ list has a known end, the goal currently produces no answers. Repeated
 elements can produce duplicate answers.
 
 Named variables are shared by name within a clause or query. The solver
-freshens clause variables on each invocation. `term` constructs a term
-for query projection. These forms read their arguments as syntax and
-do not resolve them in the Glue environment. The low level constructors
-remain available, although `predicate` and `equal` now use the syntax above.
+freshens clause variables on each invocation. `solve` projects named variables directly, as in
+`(solve db (?x) (goal color ?x))`. These forms read their arguments as syntax and
+do not resolve them in the Glue environment. The public Prolog forms are
+`fact`, `rule`, `program`, `goal`, `equal`, `member`, `permute`, and `solve`.
+Pass clauses and goals directly in order. Write `?name`, `_`, atoms,
+lists, and structures directly in term positions.
 
 ## Running
 

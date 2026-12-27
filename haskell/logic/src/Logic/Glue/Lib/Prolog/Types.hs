@@ -11,16 +11,9 @@ module Logic.Glue.Lib.Prolog.Types (
     LogicValue (..),
     wrap,
     bad,
-    expectLogicValue,
-    expectTerm,
-    expectPredicate,
     expectGoal,
     expectClause,
     expectProgram,
-    symbolArgument,
-    termList,
-    goalList,
-    clauseList,
     answerObject,
 ) where
 
@@ -29,20 +22,18 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import Glue.Eval (Eval)
 import Glue.IR (IR (..), extractValue, hostValue)
-import Logic.Glue.Types (GlueIR, bad, symbolArgument)
+import Logic.Glue.Types (GlueIR, bad)
 import Logic.Prolog.Clause (Clause)
 import Logic.Prolog.Goal (Goal)
-import Logic.Prolog.Predicate (Predicate (..))
 import Logic.Prolog.Program (Program)
 import Logic.Prolog.Substitution (Substitution, reify)
-import Logic.Prolog.Term (Term (..))
+import Logic.Prolog.Term (Term (Var, Atom, Struct))
+import Logic.Prolog.Term qualified as Term
 import Logic.Prolog.Variable (Variable (..))
 
 -- | Concrete, typed payloads that the Glue script can compose but not inspect.
 data LogicValue
-    = LogicTermValue (Term Text)
-    | LogicPredicateValue (Predicate Text)
-    | LogicGoalValue (Goal Text)
+    = LogicGoalValue (Goal Text)
     | LogicClauseValue (Clause Text)
     | LogicProgramValue (Program Text)
 
@@ -55,16 +46,6 @@ expectLogicValue label = \case
         Just result -> pure result
         Nothing -> bad [label <> " created by the logic module"] (NativeValue value)
     got -> bad [label <> " created by the logic module"] got
-
-expectTerm :: Text -> GlueIR -> Eval (Term Text)
-expectTerm label value = expectLogicValue label value >>= \case
-    LogicTermValue term -> pure term
-    _ -> bad [label <> " must be a logic term"] value
-
-expectPredicate :: Text -> GlueIR -> Eval (Predicate Text)
-expectPredicate label value = expectLogicValue label value >>= \case
-    LogicPredicateValue predicateValue -> pure predicateValue
-    _ -> bad [label <> " must be a logic predicate"] value
 
 expectGoal :: Text -> GlueIR -> Eval (Goal Text)
 expectGoal label value = expectLogicValue label value >>= \case
@@ -81,22 +62,6 @@ expectProgram label value = expectLogicValue label value >>= \case
     LogicProgramValue value' -> pure value'
     _ -> bad [label <> " must be a logic program"] value
 
-termList :: Text -> GlueIR -> Eval [Term Text]
-termList label = \case
-    List values -> mapM (expectTerm label) values
-    got -> bad [label <> " as a Glue list"] got
-
-goalList :: Text -> GlueIR -> Eval [Goal Text]
-goalList label = \case
-    List values -> mapM (expectGoal label) values
-    got -> bad [label <> " as a Glue list"] got
-
-clauseList :: Text -> GlueIR -> Eval [Clause Text]
-clauseList label = \case
-    List values -> mapM (expectClause label) values
-    got -> bad [label <> " as a Glue list"] got
-
--- | Build a Glue expression for one answer, keyed by query variable names.
 answerObject :: [Variable] -> Substitution Text -> GlueIR
 answerObject variables substitution =
     Object . Map.fromList $ map binding variables
@@ -107,14 +72,13 @@ answerObject variables substitution =
         ("_" <> T.pack (show index), termToIR $ reify (Var variable) substitution)
 
 termToIR :: Term Text -> GlueIR
-termToIR term = case asList term of
-    Just elements -> List (Symbol "#" : map termToIR elements)
-    Nothing -> case term of
-        Var (NamedVariable name) -> List [Symbol "quote", Symbol ("?" <> T.pack name)]
-        Var (FreshVariable index) -> List [Symbol "quote", Symbol ("?_" <> T.pack (show index))]
-        Atom name -> Symbol name
-        Struct name arguments -> List (Symbol "#" : List [Symbol "quote", Symbol name] : map termToIR arguments)
-  where
-    asList (Atom "nil") = Just []
-    asList (Struct "cons" [headTerm, tailTerm]) = (headTerm :) <$> asList tailTerm
-    asList _ = Nothing
+termToIR term = case term of
+    Term.Sequence xs t ->
+        let tailItems = case t of
+                Nothing -> []
+                Just rest -> [List [Symbol "quote", Symbol "|"], termToIR rest]
+         in List (Symbol "#" : (map termToIR xs ++ tailItems))
+    Var (NamedVariable name) -> List [Symbol "quote", Symbol ("?" <> T.pack name)]
+    Var (FreshVariable index) -> List [Symbol "quote", Symbol ("?_" <> T.pack (show index))]
+    Atom name -> Symbol name
+    Struct name arguments -> List (Symbol "#" : List [Symbol "quote", Symbol name] : map termToIR arguments)
