@@ -32,7 +32,7 @@ reuse it in several queries. Both engines evaluate the same Glue source.
         (different ?where first)))
 ```
 
-This returns `((:where third))`. The two calls to `next_to` share `?middle`.
+This returns `(:where third)`. The two calls to `next_to` share `?middle`.
 Within `all`, `any`, `equal`, `different`, and projection-first queries, an
 unbound `?name` creates a logic variable and an unbound term such as `first`
 creates an atom. Existing Glue bindings and function parameters take precedence.
@@ -41,16 +41,61 @@ Named variables belong to the current Glue scope. Functions capture variables
 introduced before their definition. Each call creates its own local variables.
 A query gives new names a local scope, and each `_` is independent.
 
-The projection-first form joins the goals with `all`. A flat projection
-produces an object per answer. A nested projection such as
-`((?middle ?where) (?where))` preserves its list shape. The original
-`(solve goal (# x y))` form and explicit `var` and `atom` constructors still work.
+### Choosing the answer shape
 
-In the Einstein puzzle, `?red` is a position and `red` is a color. The
-`positions` function constrains each category to five different houses using
-`any`, `equal`, and `different`. The first query returns five houses ordered
-from left to right. The second uses the same solution goal to find the water
-drinker and zebra owner directly.
+All three engines follow the same convention. A query with no answers returns
+`()`. A single answer comes back directly. Two or more answers form a list
+with one item per solution.
+
+```lisp
+(solve (?color) (equal ?color red) (equal ?color blue))
+; ()
+
+(solve (?color) (equal ?color blue))
+; (:color blue)
+
+(solve (?color) (any (equal ?color red) (equal ?color blue)))
+; ((:color red) (:color blue))
+
+(solve (?houses)
+    (equal ?houses ((?color ?house) (?house ?color)))
+    (equal ?color blue)
+    (equal ?house second))
+; (:houses ((blue second) (second blue)))
+```
+
+Each projected variable becomes a field in the answer object. The first
+argument `(?houses)` selects the field. The goal `equal` binds that variable
+to a list of rows. Variables inside those rows can be bound by later goals.
+A row beginning with a logic variable can be written as `(?color ?house)`.
+Use `(# yellow norwegian)` for a list starting with an atom.
+
+The goal-first form also works. For example,
+`(do (def x (var 'x)) (solve (equal x (atom 'blue)) (# x)))` returns
+`(:x blue)`. Use `(atom 'blue)` when the name `blue` already has a Glue binding.
+
+### Following a clue through the Einstein example
+
+In [einstein-kanren.glue](einstein-kanren.glue), `?red` is the position of
+the red house and `red` is its color. The clue `(equal ?brit ?red)` puts the
+Brit and the red house at the same position. Each call to `positions` gives
+five attributes five different house positions.
+
+Define `solution` before the lookup functions so that they capture its
+position variables. The first query declares `?houses` in `solve`. Each
+`house_at` call supplies the values for one row of `?houses`.
+The second asks for two nationalities directly.
+
+```lisp
+(solve (?water_drinker ?zebra_owner)
+    solution
+    (owner_at ?water ?water_drinker)
+    (owner_at ?zebra ?zebra_owner))
+```
+
+The answer is `(:water_drinker norwegian :zebra_owner german)`.
+Here `?water` denotes a position shared with `solution`. The query returns
+the nationality at that position under the key `:water_drinker`.
 
 ## Prolog syntax in Glue
 

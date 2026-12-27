@@ -1,15 +1,30 @@
-{- | Opaque host value used to represent domain symbols in typedKanren.
+{-# LANGUAGE TypeFamilies #-}
 
-The typedKanren package requires values stored in logic terms to have a
-'Logical' instance. This wrapper keeps domain symbols as text without giving
-the solver domain-specific knowledge.
--}
-module Logic.TypedKanren.Atom (LogicAtom (..)) where
+-- | The typed engine unifies atoms and nested lists, including variables
+-- inside a list whose values are supplied by later goals.
+module Logic.TypedKanren.Atom (LogicAtom (..), Datum (..), LogicDatum (..)) where
 
 import Data.Text (Text)
-import Kanren.Core (Logical)
+import GHC.Generics (Generic)
+import Kanren.Core (Logical (..), Term)
+import Kanren.GenericLogical
+import Kanren.LogicalBase ()
 
 newtype LogicAtom = LogicAtom Text
     deriving stock (Eq, Ord, Show)
 
 instance Logical LogicAtom
+
+data Datum = Atom LogicAtom | Items [Datum]
+    deriving stock (Eq, Show, Generic)
+
+data LogicDatum = AtomTerm (Term LogicAtom) | ItemsTerm (Term [Datum])
+    deriving stock (Generic)
+
+instance Logical Datum where
+    type Logic Datum = LogicDatum
+    unify = genericUnify
+    walk = genericWalk
+    occursCheck = genericOccursCheck
+    inject = genericInject
+    extract = genericExtract

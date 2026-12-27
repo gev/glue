@@ -3,15 +3,14 @@ module Logic.Glue.Lib.TypedKanren.Solve (solve) where
 import Data.List (nub)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (mapMaybe)
-import Data.Text (Text)
 import Data.Text qualified as T
 import Glue.IR (IR (..))
 import Logic.Glue.Lib.Relational.Syntax (solveWith)
-import Logic.Glue.Lib.Relational.Types (GlueIR, expectGoal, expectProjection)
+import Logic.Glue.Lib.Relational.Types (GlueIR, expectGoal, expectProjection, formatAnswers, projectAnswer)
 import Logic.Relational.Goal (GoalExpr (..))
-import Logic.Relational.Projection (Projection (..), projectionIsFlat, projectionVariables)
+import Logic.Relational.Projection (Projection, projectionVariables)
 import Logic.Relational.Term (TermRef (..))
-import Logic.TypedKanren.Atom (LogicAtom (..))
+import Logic.TypedKanren.Atom (Datum (..), LogicAtom (..), LogicDatum (..))
 import Kanren.Core (Term (..), extract', inject')
 import Kanren.Goal
     ( Goal
@@ -36,7 +35,7 @@ solve = solveWith $ NativeFunc $ \goalValue -> pure $ NativeFunc $ \projectionVa
                 )
         answers = run (solveGoal goal variableIds projectedVariables)
     pure $
-        List
+        formatAnswers
             ( map
                 (answerObject projection projectedVariables)
                 (take 10000 (mapMaybe extractAnswer answers))
@@ -46,35 +45,36 @@ solveGoal
     :: GoalExpr
     -> [Int]
     -> [TermRef]
-    -> Term [LogicAtom]
+    -> Term [Datum]
     -> Goal ()
 solveGoal expression variableIds projection answer = do
     terms <- allocateTerms variableIds
     compileGoal terms expression
     answer === termList [lookupTerm terms ref | ref <- projection]
 
-termList :: [Term LogicAtom] -> Term [LogicAtom]
+termList :: [Term Datum] -> Term [Datum]
 termList [] = Value LogicNil
 termList (value : rest) = Value (LogicCons value (termList rest))
 
-allocateTerms :: [Int] -> Goal (Map.Map Int (Term LogicAtom))
+allocateTerms :: [Int] -> Goal (Map.Map Int (Term Datum))
 allocateTerms [] = pure Map.empty
 allocateTerms (unique : rest) = do
     term <- fresh
     remaining <- allocateTerms rest
     pure (Map.insert unique term remaining)
 
-compileGoal :: Map.Map Int (Term LogicAtom) -> GoalExpr -> Goal ()
+compileGoal :: Map.Map Int (Term Datum) -> GoalExpr -> Goal ()
 compileGoal terms = \case
     EqualExpr left right -> lookupTerm terms left === lookupTerm terms right
     DifferentExpr left right -> lookupTerm terms left =/= lookupTerm terms right
     ConjunctionExpr goals -> conjMany (map (compileGoal terms) goals)
     DisjunctionExpr goals -> disjMany (map (compileGoal terms) goals)
 
-lookupTerm :: Map.Map Int (Term LogicAtom) -> TermRef -> Term LogicAtom
+lookupTerm :: Map.Map Int (Term Datum) -> TermRef -> Term Datum
 lookupTerm terms = \case
     VariableRef unique _ -> terms Map.! unique
-    ValueRef value -> inject' (LogicAtom value)
+    ValueRef value -> inject' (Atom (LogicAtom value))
+    ListRef items -> Value (ItemsTerm (termList (map (lookupTerm terms) items)))
 
 goalVariables :: GoalExpr -> [Int]
 goalVariables = \case
@@ -86,6 +86,7 @@ goalVariables = \case
 termVariables :: TermRef -> [Int]
 termVariables (VariableRef unique _) = [unique]
 termVariables (ValueRef _) = []
+termVariables (ListRef items) = concatMap termVariables items
 
 uniqueVariables :: [TermRef] -> [TermRef]
 uniqueVariables = foldl add []
@@ -96,32 +97,18 @@ uniqueVariables = foldl add []
     hasId unique (VariableRef other _) = unique == other
     hasId _ _ = False
 
-extractAnswer :: Term [LogicAtom] -> Maybe [LogicAtom]
+extractAnswer :: Term [Datum] -> Maybe [Datum]
 extractAnswer = extract'
 
-answerObject :: Projection -> [TermRef] -> [LogicAtom] -> GlueIR
+answerObject :: Projection -> [TermRef] -> [Datum] -> GlueIR
 answerObject projection variables values =
-    let bindings = Map.fromList (zip ids values)
-     in if projectionIsFlat projection
-            then
-                Object . Map.fromList $
-                    [(name, atomToIR value) | (name, value) <- flatBindings variables values]
-            else project bindings projection
+    projectAnswer lookupValue projection
   where
     ids = [unique | VariableRef unique _ <- variables]
-    flatBindings refs answers =
-        zipWith (\ref value -> (termName ref, value)) refs answers
+    bindings = Map.fromList (zip ids values)
+    lookupValue unique =
+        maybe (Symbol ("?_" <> T.pack (show unique))) datumToIR (Map.lookup unique bindings)
 
-project :: Map.Map Int LogicAtom -> Projection -> GlueIR
-project bindings = \case
-    ProjectionTerm (VariableRef unique _) ->
-        maybe (Symbol ("?_" <> T.pack (show unique))) atomToIR (Map.lookup unique bindings)
-    ProjectionTerm (ValueRef value) -> Symbol value
-    ProjectionList values -> List (map (project bindings) values)
-
-termName :: TermRef -> Text
-termName (VariableRef _ name) = name
-termName (ValueRef value) = value
-
-atomToIR :: LogicAtom -> GlueIR
-atomToIR (LogicAtom value) = Symbol value
+datumToIR :: Datum -> GlueIR
+datumToIR (Atom (LogicAtom value)) = Symbol value
+datumToIR (Items items) = List (map datumToIR items)

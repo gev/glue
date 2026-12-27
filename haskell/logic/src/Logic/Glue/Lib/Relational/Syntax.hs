@@ -1,5 +1,5 @@
 -- | Scope term shorthand, then let Glue evaluate ordinary functions and goals.
-module Logic.Glue.Lib.Relational.Syntax (withTerms, solveWith) where
+module Logic.Glue.Lib.Relational.Syntax (withTerms, solveWith, termSyntax) where
 
 import Control.Monad (foldM)
 import Data.Set qualified as Set
@@ -16,7 +16,7 @@ import Logic.Glue.Lib.Relational.Var (var)
 -- Projection-first queries use the same solver with an implicit all.
 solveWith :: GlueIR -> GlueIR
 solveWith solve = Special $ \case
-    output@(List _) : goals@(_ : _) | projection output ->
+    output : goals@(_ : _) | isOutput output ->
         query (output : goals) $ do
             condition <- eval (List (Symbol "all" : goals))
             values <- project output
@@ -30,11 +30,30 @@ solveWith solve = Special $ \case
         putEnv outer
         pure result
 
+    isOutput output@List{} = projection output
+    isOutput output@Object{} = projection output
+    isOutput _ = False
+
+    projection (Object fields) = all projection fields
     projection (List xs) = all projection xs
     projection (Symbol name) = isVariable name
     projection _ = False
+    project (Object fields) = Object <$> traverse project fields
     project (List xs) = List <$> mapM project xs
     project value = eval value
+
+-- A row starting with a logic variable is data, even in call position.
+-- Preserve ordinary Glue calls and the explicit (# ...) list constructor.
+termSyntax :: GlueIR -> GlueIR
+termSyntax (List xs@(Symbol name : _)) | isVariable name =
+    List (Symbol "#" : map termSyntax xs)
+termSyntax (List xs@(List{} : _)) | any startsWithVariable xs =
+    List (Symbol "#" : map termSyntax xs)
+  where
+    startsWithVariable (List (Symbol name : _)) = isVariable name
+    startsWithVariable (List (first : _)) = startsWithVariable first
+    startsWithVariable _ = False
+termSyntax expr = expr
 
 isVariable :: Text -> Bool
 isVariable name = T.isPrefixOf "?" name && T.length name > 1
@@ -63,6 +82,7 @@ withTerms forms action = do
         value <- apply atom [String name]
         pure (Env.defineVar name value env)
 
+    names (Object fields) = foldMap names fields
     names (Symbol name) = Set.singleton name
     names (List (Symbol "quote" : _)) = Set.empty
     names (List (Symbol "solve" : _)) = Set.empty

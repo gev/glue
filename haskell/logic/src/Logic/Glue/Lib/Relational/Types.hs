@@ -15,15 +15,18 @@ module Logic.Glue.Lib.Relational.Types
     , expectTerms
     , expectGoals
     , expectProjection
+    , projectAnswer
+    , formatAnswers
     , bad
     ) where
 
+import Data.Map.Strict qualified as Map
 import Data.Text (Text)
 import Glue.Eval (Eval)
 import Glue.IR (IR (..), extractValue, hostValue)
 import Logic.Glue.Types (GlueIR, bad)
 import Logic.Relational.Goal (GoalExpr (..))
-import Logic.Relational.Projection (Projection (..))
+import Logic.Relational.Projection (Projection (..), projectionIsFlat)
 import Logic.Relational.Term (TermRef (..))
 
 data RelValue = TermValue TermRef | GoalValue GoalExpr
@@ -40,6 +43,7 @@ expectValue label = \case
     got -> bad [label <> " created by relational bindings"] got
 
 expectTerm :: Text -> GlueIR -> Eval TermRef
+expectTerm label (List items) = ListRef <$> mapM (expectTerm label) items
 expectTerm label value = expectValue label value >>= \case
     TermValue term -> pure term
     _ -> bad [label <> " must be a relational term"] value
@@ -59,11 +63,20 @@ expectGoals label = \case
     List values -> mapM (expectGoal label) values
     got -> bad [label <> " as a Glue list"] got
 
+-- Normalize the shorthand into a record before either engine searches.
 expectProjection :: Text -> GlueIR -> Eval Projection
 expectProjection label = \case
-    List values -> ProjectionList <$> mapM parseProjection values
-    got -> bad [label <> " as a nested Glue list of logic variables"] got
+    Object fields -> ProjectionObject <$> traverse parseProjection fields
+    List values -> do
+        items <- mapM parseProjection values
+        let rows = ProjectionList items
+        pure $ ProjectionObject $
+            if projectionIsFlat rows
+                then Map.fromList [(name, item) | item@(ProjectionTerm (VariableRef _ name)) <- items]
+                else Map.singleton "rows" rows
+    got -> bad [label <> " as an object or list of logic variables"] got
   where
+    parseProjection (Object fields) = ProjectionObject <$> traverse parseProjection fields
     parseProjection (List values) = ProjectionList <$> mapM parseProjection values
     parseProjection value = do
         term <- expectTerm label value
@@ -71,3 +84,17 @@ expectProjection label = \case
             variable@(VariableRef _ _) -> pure (ProjectionTerm variable)
             _ -> bad [label <> " containing only logic variables"] value
 
+-- Rebuild the requested shape from the backend's reified variable bindings.
+projectAnswer :: (Int -> GlueIR) -> Projection -> GlueIR
+projectAnswer lookupVariable = go
+  where
+    go (ProjectionTerm (VariableRef unique _)) = lookupVariable unique
+    go (ProjectionTerm (ValueRef value)) = Symbol value
+    go (ProjectionTerm (ListRef terms)) = List (map (go . ProjectionTerm) terms)
+    go (ProjectionList items) = List (map go items)
+    go (ProjectionObject fields) = Object (fmap go fields)
+
+-- Match Prolog's solve convention for zero, one and multiple answers.
+formatAnswers :: [GlueIR] -> GlueIR
+formatAnswers [answer] = answer
+formatAnswers answers = List answers

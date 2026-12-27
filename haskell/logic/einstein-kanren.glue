@@ -102,11 +102,13 @@
             (pet_at house_position pet)))
 
     (
-        (solve ((?c1 ?n1 ?d1 ?s1 ?p1)
-                (?c2 ?n2 ?d2 ?s2 ?p2)
-                (?c3 ?n3 ?d3 ?s3 ?p3)
-                (?c4 ?n4 ?d4 ?s4 ?p4)
-                (?c5 ?n5 ?d5 ?s5 ?p5))
+        (solve (?houses)
+            (equal ?houses
+                ((?c1 ?n1 ?d1 ?s1 ?p1)
+                 (?c2 ?n2 ?d2 ?s2 ?p2)
+                 (?c3 ?n3 ?d3 ?s3 ?p3)
+                 (?c4 ?n4 ?d4 ?s4 ?p4)
+                 (?c5 ?n5 ?d5 ?s5 ?p5)))
             solution
             (house_at first ?c1 ?n1 ?d1 ?s1 ?p1)
             (house_at second ?c2 ?n2 ?d2 ?s2 ?p2)
@@ -117,8 +119,4 @@
         (solve (?water_drinker ?zebra_owner)
             solution
             (owner_at ?water ?water_drinker)
-            (owner_at ?zebra ?zebra_owner)
-
-        )
-    )
-)
+            (owner_at ?zebra ?zebra_owner))))

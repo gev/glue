@@ -10,4 +10,5 @@ import Data.Text (Text)
 data TermRef
     = VariableRef Int Text
     | ValueRef Text
+    | ListRef [TermRef]
     deriving stock (Eq, Ord, Show)
