@@ -53,6 +53,7 @@ library
     Logic.Glue.Lib.Relational.Atom
     Logic.Glue.Lib.Relational.Different
     Logic.Glue.Lib.Relational.Equal
+    Logic.Glue.Lib.Relational.Syntax
     Logic.Glue.Lib.Relational.Types
     Logic.Glue.Lib.Relational.Var
     Logic.Glue.Lib.Relational.Wildcard
@@ -111,3 +112,10 @@ test-suite prolog-lists
   hs-source-dirs: test
   main-is: Lists.hs
   build-depends: base, logic
+
+test-suite kanren-glue
+  import: common-options
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: KanrenGlue.hs
+  build-depends: logic

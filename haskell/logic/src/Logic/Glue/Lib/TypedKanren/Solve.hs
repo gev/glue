@@ -6,6 +6,7 @@ import Data.Maybe (mapMaybe)
 import Data.Text (Text)
 import Data.Text qualified as T
 import Glue.IR (IR (..))
+import Logic.Glue.Lib.Relational.Syntax (solveWith)
 import Logic.Glue.Lib.Relational.Types (GlueIR, expectGoal, expectProjection)
 import Logic.Relational.Goal (GoalExpr (..))
 import Logic.Relational.Projection (Projection (..), projectionIsFlat, projectionVariables)
@@ -24,7 +25,7 @@ import Kanren.Goal
 import Kanren.LogicalBase (LogicList (..))
 
 solve :: GlueIR
-solve = NativeFunc $ \goalValue -> pure $ NativeFunc $ \projectionValue -> do
+solve = solveWith $ NativeFunc $ \goalValue -> pure $ NativeFunc $ \projectionValue -> do
     goal <- expectGoal "solve goal" goalValue
     projection <- expectProjection "solve projection" projectionValue
     let projectedVariables = uniqueVariables (projectionVariables projection)

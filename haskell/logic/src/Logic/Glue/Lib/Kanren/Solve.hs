@@ -4,6 +4,7 @@ import Data.Map.Strict qualified as Map
 import Data.Text (Text)
 import Data.Text qualified as T
 import Glue.IR (IR (..))
+import Logic.Glue.Lib.Relational.Syntax (solveWith)
 import Logic.Glue.Lib.Relational.Types
     ( GlueIR
     , expectGoal
@@ -15,7 +16,7 @@ import Logic.Relational.Term (TermRef (..))
 import Logic.Kanren qualified as K
 
 solve :: GlueIR
-solve = NativeFunc $ \goalValue -> pure $ NativeFunc $ \projectionValue -> do
+solve = solveWith $ NativeFunc $ \goalValue -> pure $ NativeFunc $ \projectionValue -> do
     goal <- expectGoal "solve goal" goalValue
     projection <- expectProjection "solve projection" projectionValue
     let variables = uniqueVariables (projectionVariables projection)
