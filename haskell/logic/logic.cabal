@@ -42,7 +42,6 @@ library
     Logic.Glue.Lib.Kanren.Solve
     Logic.Glue.Lib.Prolog
     Logic.Glue.Lib.Prolog.Equal
-    Logic.Glue.Lib.Prolog.Fact
     Logic.Glue.Lib.Prolog.Program
     Logic.Glue.Lib.Prolog.Rule
     Logic.Glue.Lib.Prolog.Solve

@@ -27,7 +27,7 @@ drinker and the zebra owner.
 
 ## Prolog syntax in Glue
 
-The Prolog bindings read terms directly in `fact`, rule heads, `goal`, `equal`,
+The Prolog bindings read terms directly in rule heads, relation calls, `equal`,
 `member`, and `permute`. A symbol beginning with `?` denotes a named variable, and
 `_` denotes a fresh anonymous variable. Other symbols denote atoms.
 A parenthesized term is a logical list, such as `(a b)` or `()`.
@@ -36,10 +36,10 @@ Use `(struct name args...)` for a compound term. The decoder translates
 lists to `Sequence [Term symbol] (Maybe (Term symbol))`. Use `closed [x,y]` for a complete list or `open [x,y] rest` for an open list. The goals `Member item values` and `Permute input output` take two terms each.
 
 ```lisp
-(rule
-    (light-on-channel ?light ?channel)
-    (goal bind ?light ?channel)
-    (equal ?channel CH4))
+(rule light-on-channel
+    ((?light ?channel)
+        (bind ?light ?channel)
+        (equal ?channel CH4)))
 ```
 
 The Prolog goal `(permute (red blue) ?colors)` enumerates permutations
@@ -49,10 +49,24 @@ elements can produce duplicate answers.
 
 Named variables are shared by name within a clause or query. The solver
 freshens clause variables on each invocation. `solve` projects named variables directly, as in
-`(solve db (?x) (goal color ?x))`. These forms read their arguments as syntax and
+`(solve db (?x) (color ?x))`. These forms read their arguments as syntax and
 do not resolve them in the Glue environment. The public Prolog forms are
-`fact`, `rule`, `program`, `goal`, `equal`, `member`, `permute`, and `solve`.
-Pass clauses and goals directly in order. Write `?name`, `_`, atoms,
+`rule`, `program`, `equal`, `member`, `permute`, and `solve`.
+Use `(rule name ((arguments...) goals...) ...)`. Each clause has its own
+variables. Clauses are alternatives in declaration order. Goals in one clause
+must all succeed. A clause with only an argument list is a fact.
+A new definition replaces the local binding like `def`. Previously assembled
+programs retain their original definitions. Calls match by name and arity.
+
+```lisp
+(rule left_of
+    ((?a ?b (?a ?b | _)))
+    ((?a ?b (_ | ?tail))
+        (left_of ?a ?b ?tail)))
+(def db (program left_of))
+```
+
+Pass relation names and goals directly in order. Write `?name`, `_`, atoms,
 lists, and structures directly in term positions.
 
 ## Running

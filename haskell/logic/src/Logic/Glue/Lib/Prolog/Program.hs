@@ -2,11 +2,11 @@ module Logic.Glue.Lib.Prolog.Program (program) where
 
 import Glue.Eval (eval)
 import Glue.IR (IR (..))
-import Logic.Glue.Lib.Prolog.Types (GlueIR, LogicValue (..), expectClause, wrap)
+import Logic.Glue.Lib.Prolog.Types (GlueIR, LogicValue (..), expectRelation, wrap)
 import Logic.Prolog.Program qualified as Program
 
--- | Assemble clauses in source order.
+-- | Snapshot the selected relations, preserving clause order.
 program :: GlueIR
 program = Special $ \expressions -> do
-    clauses <- mapM (\expr -> eval expr >>= expectClause "program clause") expressions
-    pure $ wrap $ LogicProgramValue (Program.program clauses)
+    relations <- mapM (\expr -> eval expr >>= expectRelation "program relation") expressions
+    pure $ wrap $ LogicProgramValue (Program.program (concat relations))

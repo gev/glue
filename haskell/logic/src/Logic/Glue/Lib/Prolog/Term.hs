@@ -1,11 +1,11 @@
-module Logic.Glue.Lib.Prolog.Term (decodeTerm, decodePredicate, goal, permute, member) where
+module Logic.Glue.Lib.Prolog.Term (decodeTerm, decodePredicate, decodeGoal, permute, member) where
 
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Unique (hashUnique, newUnique)
-import Glue.Eval (Eval, liftIO)
+import Glue.Eval (Eval, eval, liftIO)
 import Glue.IR (IR (..))
-import Logic.Glue.Lib.Prolog.Types (GlueIR, LogicValue (..), bad, wrap)
+import Logic.Glue.Lib.Prolog.Types (GlueIR, LogicValue (..), bad, expectGoal, wrap)
 import Logic.Prolog.Goal qualified as Goal
 import Logic.Prolog.Predicate (Predicate, predicate)
 import Logic.Prolog.Term qualified as Term
@@ -47,11 +47,13 @@ decodePredicate (Symbol name : arguments)
     | not (T.isPrefixOf "?" name) = predicate name <$> mapM decodeTerm arguments
 decodePredicate arguments = bad ["predicate name followed by logic terms"] (List arguments)
 
--- | Build a goal directly from a relation name and its terms.
-goal :: GlueIR
-goal = Special $ \args -> do
-    p <- decodePredicate args
-    pure $ wrap $ LogicGoalValue (Goal.Call p)
+-- Resolve relation names against the selected program at search time.
+-- This also permits recursive and forward references during definition.
+decodeGoal :: GlueIR -> Eval (Goal.Goal Text)
+decodeGoal (List args@(Symbol name : _))
+    | name `notElem` ["equal", "member", "permute"] =
+        Goal.Call <$> decodePredicate args
+decodeGoal expr = eval expr >>= expectGoal "goal"
 
 -- | Permute a finite list.
 permute :: GlueIR

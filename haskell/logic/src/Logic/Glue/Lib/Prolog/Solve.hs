@@ -5,8 +5,8 @@ import Data.List (nub)
 import Data.Text qualified as T
 import Glue.Eval (Eval, eval)
 import Glue.IR (IR (..))
-import Logic.Glue.Lib.Prolog.Term (decodeTerm)
-import Logic.Glue.Lib.Prolog.Types (GlueIR, answerObject, bad, expectGoal, expectProgram)
+import Logic.Glue.Lib.Prolog.Term (decodeGoal, decodeTerm)
+import Logic.Glue.Lib.Prolog.Types (GlueIR, answerObject, bad, expectProgram)
 import Logic.Prolog.Goal (Goal)
 import Logic.Prolog.Program (Program (..))
 import Logic.Prolog.Solver qualified as Solver
@@ -22,7 +22,7 @@ solve = Special $ \case
         | all isVariable names -> do
             programValue <- eval programExpr
             variables <- mapM (decodeTerm >=> projectVariable) names
-            goals <- mapM (\expression -> eval expression >>= expectGoal "solve goal") goalExprs
+            goals <- mapM decodeGoal goalExprs
             runQuery programValue goals variables
     args -> bad ["program, variable list and goals"] (List args)
   where

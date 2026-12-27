@@ -12,7 +12,7 @@ module Logic.Glue.Lib.Prolog.Types (
     wrap,
     bad,
     expectGoal,
-    expectClause,
+    expectRelation,
     expectProgram,
     answerObject,
 ) where
@@ -34,7 +34,7 @@ import Logic.Prolog.Variable (Variable (..))
 -- | Concrete, typed payloads that the Glue script can compose but not inspect.
 data LogicValue
     = LogicGoalValue (Goal Text)
-    | LogicClauseValue (Clause Text)
+    | LogicRelationValue [Clause Text]
     | LogicProgramValue (Program Text)
 
 wrap :: LogicValue -> GlueIR
@@ -52,10 +52,10 @@ expectGoal label value = expectLogicValue label value >>= \case
     LogicGoalValue goal -> pure goal
     _ -> bad [label <> " must be a logic goal"] value
 
-expectClause :: Text -> GlueIR -> Eval (Clause Text)
-expectClause label value = expectLogicValue label value >>= \case
-    LogicClauseValue clause -> pure clause
-    _ -> bad [label <> " must be a logic clause"] value
+expectRelation :: Text -> GlueIR -> Eval [Clause Text]
+expectRelation label value = expectLogicValue label value >>= \case
+    LogicRelationValue clauses -> pure clauses
+    _ -> bad [label <> " must be a relation"] value
 
 expectProgram :: Text -> GlueIR -> Eval (Program Text)
 expectProgram label value = expectLogicValue label value >>= \case
