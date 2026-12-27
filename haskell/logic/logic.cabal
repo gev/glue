@@ -1,0 +1,114 @@
+cabal-version: 3.8
+name: logic
+version: 0.1.0.0
+synopsis: Logic programming in Glue
+description: Prolog and Kanren engines and their Glue bindings.
+license: BSD-3-Clause
+author: ReactHome Team
+maintainer: gazdovsky@gmail.com
+category: Web
+build-type: Simple
+data-files:
+  einstein-kanren.glue
+  einstein-prolog.glue
+
+common common-options
+  build-depends:
+    base,
+    containers,
+    glue,
+    text,
+    typedKanren,
+
+  default-language: GHC2024
+  default-extensions:
+    BlockArguments
+    DeriveAnyClass
+    DerivingStrategies
+    DuplicateRecordFields
+    ImplicitParams
+    OverloadedRecordDot
+    OverloadedStrings
+    PatternSynonyms
+    RecordWildCards
+
+library
+  import:
+    common-options
+
+  -- cabal-gild: discover src
+  exposed-modules:
+    Logic.Glue.Lib.Kanren
+    Logic.Glue.Lib.Kanren.Solve
+    Logic.Glue.Lib.Prolog
+    Logic.Glue.Lib.Prolog.Atom
+    Logic.Glue.Lib.Prolog.Call
+    Logic.Glue.Lib.Prolog.Equal
+    Logic.Glue.Lib.Prolog.Fact
+    Logic.Glue.Lib.Prolog.Predicate
+    Logic.Glue.Lib.Prolog.Program
+    Logic.Glue.Lib.Prolog.Rule
+    Logic.Glue.Lib.Prolog.Solve
+    Logic.Glue.Lib.Prolog.Struct
+    Logic.Glue.Lib.Prolog.Term
+    Logic.Glue.Lib.Prolog.Symbols
+    Logic.Glue.Lib.Prolog.Types
+    Logic.Glue.Lib.Prolog.Var
+    Logic.Glue.Lib.Prolog.Wildcard
+    Logic.Glue.Lib.Relational
+    Logic.Glue.Lib.Relational.All
+    Logic.Glue.Lib.Relational.Any
+    Logic.Glue.Lib.Relational.Atom
+    Logic.Glue.Lib.Relational.Different
+    Logic.Glue.Lib.Relational.Equal
+    Logic.Glue.Lib.Relational.Types
+    Logic.Glue.Lib.Relational.Var
+    Logic.Glue.Lib.Relational.Wildcard
+    Logic.Glue.Lib.TypedKanren
+    Logic.Glue.Lib.TypedKanren.Solve
+    Logic.Glue.Types
+    Logic.Kanren
+    Logic.Kanren.Goal
+    Logic.Kanren.Search
+    Logic.Kanren.State
+    Logic.Kanren.Substitution
+    Logic.Kanren.Term
+    Logic.Kanren.Unification
+    Logic.Prolog.Clause
+    Logic.Prolog.Goal
+    Logic.Prolog.Predicate
+    Logic.Prolog.Program
+    Logic.Prolog.Solver
+    Logic.Prolog.Substitution
+    Logic.Prolog.Term
+    Logic.Prolog.Unification
+    Logic.Prolog.Variable
+    Logic.Relational.Goal
+    Logic.Relational.Projection
+    Logic.Relational.Term
+    Logic.TypedKanren.Atom
+
+  hs-source-dirs: src
+
+executable logic
+  import:
+    common-options
+
+  build-depends:
+    base,
+    directory,
+    filepath,
+    glue,
+    logic,
+    text,
+
+  hs-source-dirs: app
+  main-is: Main.hs
+  other-modules:
+    PrologMain
+    GlueRunner
+    KanrenMain
+    Paths_logic
+    TypedKanrenMain
+
+  autogen-modules: Paths_logic

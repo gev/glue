@@ -1,0 +1,75 @@
+# Logic
+
+This package compares three search engines using Glue programs that define
+the relations themselves:
+
+- einstein-prolog.glue builds a reusable Horn-clause program and asks two
+  Prolog-style queries.
+- einstein-kanren.glue defines the finite-domain relations in Glue. The same
+  source is run once with the package's small Kanren kernel and once with the
+  external typedKanren package.
+
+The Haskell bindings provide only generic logic values and operations:
+variables, atoms, equality, disequality, conjunction, disjunction, and solving.
+The Kanren examples define the puzzle's domains,
+all-different constraints, left-of relation, adjacency relation, clues, and
+queries in Glue. The Haskell code does not contain an Einstein solution.
+
+Both Kanren backends receive the same relational program, so their results can
+be compared without differences in how the puzzle was encoded.
+
+The first Kanren query projects the solved values as five house rows, ordered
+from left to right. Each row has the fields color, nationality, drink,
+cigarette, and pet. Glue relations such as color_at and house_at perform the
+conversion from the category-to-position solution into those rows. The
+second query returns exactly the two requested nationalities: the water
+drinker and the zebra owner.
+
+## Prolog syntax in Glue
+
+The Prolog bindings read terms directly in `predicate`, `goal`, `equal`,
+and `term`. A symbol beginning with `?` denotes a named variable, and
+`_` denotes a fresh anonymous variable. Other symbols denote atoms.
+A parenthesized term is a logical list, such as `(a b)` or `()`.
+A final `| ?tail` supplies the remaining list, as in `(?head | ?tail)`.
+Use `(struct name args...)` for a compound term. The decoder translates
+lists to the solver's cons and nil representation.
+
+```lisp
+(rule
+    (light-on-channel ?light ?channel)
+    (goal bind ?light ?channel)
+    (equal ?channel CH4))
+```
+
+The Prolog goal `(permute (red blue) ?colors)` enumerates permutations
+in Haskell. Either argument may supply the finite, complete list. If neither
+list has a known end, the goal currently produces no answers. Repeated
+elements can produce duplicate answers.
+
+Named variables are shared by name within a clause or query. The solver
+freshens clause variables on each invocation. `term` constructs a term
+for query projection. These forms read their arguments as syntax and
+do not resolve them in the Glue environment. The low level constructors
+remain available, although `predicate` and `equal` now use the syntax above.
+
+## Running
+
+From the Glue repository root:
+
+    cabal run logic
+
+The executable runs the Prolog Glue program and then runs the shared Kanren
+Glue program with each of its two backends. The library itself
+does not depend on Glue's parser or on a Prolog syntax parser; Glue is only the
+host language used by these integration examples.
+
+## Current scope
+
+The small Kanren kernel supports first-order terms, unification, disequality,
+goal conjunction, disjunction, and a depth-first search stream. The
+typedKanren bridge uses a single generic, statically typed atom carrier.
+No Einstein-specific value types are defined in Haskell.
+Neither Kanren implementation currently includes a general finite-domain
+constraint propagator; the example expresses its finite domain and constraints
+as ordinary Glue relations.

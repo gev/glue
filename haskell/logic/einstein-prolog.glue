@@ -1,0 +1,112 @@
+(do
+    ; Terms in predicate, goal, and term are read as logic syntax.
+    ; Each clause shares its ?names. Each _ is an independent variable.
+
+    ; Glue values for the atoms returned by solve.
+    (def red 'red)
+    (def green 'green)
+    (def white 'white)
+    (def yellow 'yellow)
+    (def blue 'blue)
+    (def brit 'brit)
+    (def swede 'swede)
+    (def dane 'dane)
+    (def norwegian 'norwegian)
+    (def german 'german)
+    (def tea 'tea)
+    (def coffee 'coffee)
+    (def milk 'milk)
+    (def beer 'beer)
+    (def water 'water)
+    (def pall_mall 'pall_mall)
+    (def dunhill 'dunhill)
+    (def blends 'blends)
+    (def blue_master 'blue_master)
+    (def prince 'prince)
+    (def birds 'birds)
+    (def cats 'cats)
+    (def horses 'horses)
+    (def dogs 'dogs)
+    (def zebra 'zebra)
+
+    (def first_position
+        (fact first_position ?element (?element | _)))
+        
+    (def third_position
+        (fact third_position ?element (_ _ ?element | _)))
+
+    (def left_of_adjacent
+        (fact left_of ?left ?right (?left ?right | _)))
+
+    (def left_of_later
+        (rule
+            (left_of ?left ?right (_ | ?tail))
+            (goal left_of ?left ?right ?tail)))
+
+    (def next_to_left_right
+        (fact next_to ?left ?right (?left ?right | _)))
+
+    (def next_to_right_left
+        (fact next_to ?left ?right (?right ?left | _)))
+
+    (def next_to_later
+        (rule
+            (next_to ?left ?right (_ | ?tail))
+            (goal next_to ?left ?right ?tail)))
+
+    (def einstein_rule
+        (rule
+            (solution ?houses)
+            (equal ?houses
+                (
+                    (?c1 ?n1 ?d1 ?s1 ?p1)
+                    (?c2 ?n2 ?d2 ?s2 ?p2)
+                    (?c3 ?n3 ?d3 ?s3 ?p3)
+                    (?c4 ?n4 ?d4 ?s4 ?p4)
+                    (?c5 ?n5 ?d5 ?s5 ?p5)
+                ))
+
+            (permute (red green white yellow blue) (?c1 ?c2 ?c3 ?c4 ?c5))
+            (permute (brit swede dane norwegian german) (?n1 ?n2 ?n3 ?n4 ?n5))
+            (member (red brit _ _ _) ?houses)
+            
+            (goal first_position (_ norwegian _ _ _) ?houses)
+            (goal next_to (_ norwegian _ _ _) (blue _ _ _ _) ?houses)
+            (goal left_of (green _ _ _ _) (white _ _ _ _) ?houses)
+
+            (permute (tea coffee milk beer water) (?d1 ?d2 ?d3 ?d4 ?d5))
+            (member (green _ coffee _ _) ?houses)
+            (member (_ dane tea _ _) ?houses)
+            (goal third_position (_ _ milk _ _) ?houses)
+
+            (permute (pall_mall dunhill blends blue_master prince) (?s1 ?s2 ?s3 ?s4 ?s5))
+            (member (yellow _ _ dunhill _) ?houses)
+            (member (_ _ beer blue_master _) ?houses)
+            (member (_ german _ prince _) ?houses)
+
+            (permute (birds cats horses dogs zebra) (?p1 ?p2 ?p3 ?p4 ?p5))
+            (member (_ _ _ pall_mall birds) ?houses)
+            (member (_ swede _ _ dogs) ?houses)
+            (goal next_to (_ _ _ blends _) (_ _ _ _ cats) ?houses)
+            (goal next_to (_ _ _ _ horses) (_ _ _ dunhill _) ?houses)
+            (goal next_to (_ _ water _ _) (_ _ _ blends _) ?houses)))
+
+    (def einstein_program
+        (program
+            first_position third_position
+            left_of_adjacent left_of_later
+            next_to_left_right next_to_right_left next_to_later
+            einstein_rule))
+
+    (
+        (solve einstein_program
+            (?houses)
+            (goal solution ?houses))
+
+        (solve einstein_program
+            (?water_drinker ?zebra_owner)
+            (goal solution ?houses)
+            (member (_ ?water_drinker water _ _) ?houses)
+            (member (_ ?zebra_owner _ _ zebra) ?houses))
+    )
+)

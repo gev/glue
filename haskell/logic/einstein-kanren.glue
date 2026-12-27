@@ -1,0 +1,227 @@
+(do
+    ; This file contains the puzzle relations. The Haskell module supplies only
+    ; generic term constructors, goal combinators, and the selected search engine.
+    ; Every variable below denotes the house position of one category value.
+
+    (def first (atom 'first))
+    (def second (atom 'second))
+    (def third (atom 'third))
+    (def fourth (atom 'fourth))
+    (def fifth (atom 'fifth))
+
+    (def red (var 'red))
+    (def green (var 'green))
+    (def white (var 'white))
+    (def yellow (var 'yellow))
+    (def blue (var 'blue))
+
+    (def brit (var 'brit))
+    (def swede (var 'swede))
+    (def dane (var 'dane))
+    (def norwegian (var 'norwegian))
+    (def german (var 'german))
+
+    (def tea (var 'tea))
+    (def coffee (var 'coffee))
+    (def milk (var 'milk))
+    (def beer (var 'beer))
+    (def water (var 'water))
+
+    (def pall_mall (var 'pall_mall))
+    (def dunhill (var 'dunhill))
+    (def blends (var 'blends))
+    (def blue_master (var 'blue_master))
+    (def prince (var 'prince))
+
+    (def birds (var 'birds))
+    (def cats (var 'cats))
+    (def horses (var 'horses))
+    (def dogs (var 'dogs))
+    (def zebra (var 'zebra))
+    (def water_drinker (var 'water_drinker))
+    (def zebra_owner (var 'zebra_owner))
+
+    (def h1_color (var 'h1_color))
+    (def h1_nation (var 'h1_nation))
+    (def h1_drink (var 'h1_drink))
+    (def h1_smoke (var 'h1_smoke))
+    (def h1_pet (var 'h1_pet))
+    (def h2_color (var 'h2_color))
+    (def h2_nation (var 'h2_nation))
+    (def h2_drink (var 'h2_drink))
+    (def h2_smoke (var 'h2_smoke))
+    (def h2_pet (var 'h2_pet))
+    (def h3_color (var 'h3_color))
+    (def h3_nation (var 'h3_nation))
+    (def h3_drink (var 'h3_drink))
+    (def h3_smoke (var 'h3_smoke))
+    (def h3_pet (var 'h3_pet))
+    (def h4_color (var 'h4_color))
+    (def h4_nation (var 'h4_nation))
+    (def h4_drink (var 'h4_drink))
+    (def h4_smoke (var 'h4_smoke))
+    (def h4_pet (var 'h4_pet))
+    (def h5_color (var 'h5_color))
+    (def h5_nation (var 'h5_nation))
+    (def h5_drink (var 'h5_drink))
+    (def h5_smoke (var 'h5_smoke))
+    (def h5_pet (var 'h5_pet))
+
+    (def brit_nation (atom 'brit))
+    (def swede_nation (atom 'swede))
+    (def dane_nation (atom 'dane))
+    (def norwegian_nation (atom 'norwegian))
+    (def german_nation (atom 'german))
+
+    ; A value's domain is the five house positions. Pairwise disequality makes
+    ; each category a permutation: every value has one distinct position.
+    (def (in_a_house value)
+        (any (equal value first) (equal value second) (equal value third)
+            (equal value fourth) (equal value fifth)))
+
+    (def (all_different5 a b c d e)
+        (all (different a b) (different a c) (different a d) (different a e)
+            (different b c) (different b d) (different b e)
+            (different c d) (different c e) (different d e)))
+
+    ; left_of is immediate adjacency; next_to allows either order.
+    (def (left_of left right)
+        (any
+            (all (equal left first) (equal right second))
+            (all (equal left second) (equal right third))
+            (all (equal left third) (equal right fourth))
+            (all (equal left fourth) (equal right fifth))))
+
+    (def (next_to a b)
+        (any
+            (all (equal a first) (equal b second))
+            (all (equal a second) (equal b first))
+            (all (equal a second) (equal b third))
+            (all (equal a third) (equal b second))
+            (all (equal a third) (equal b fourth))
+            (all (equal a fourth) (equal b third))
+            (all (equal a fourth) (equal b fifth))
+            (all (equal a fifth) (equal b fourth))))
+
+    ; Relate a house position to the nationality occupying that position.
+    ; The alternatives are expressed here in Glue, including the answer value.
+    (def (owner_at house_position owner)
+        (any
+            (all (equal house_position brit) (equal owner brit_nation))
+            (all (equal house_position swede) (equal owner swede_nation))
+            (all (equal house_position dane) (equal owner dane_nation))
+            (all (equal house_position norwegian) (equal owner norwegian_nation))
+            (all (equal house_position german) (equal owner german_nation))))
+
+    ; Transpose a category's value-to-position variables into the value found at
+    ; one requested position. These alternatives are all logic relations in Glue.
+    (def (color_at house_position value)
+        (any
+            (all (equal house_position red) (equal value (atom 'red)))
+            (all (equal house_position green) (equal value (atom 'green)))
+            (all (equal house_position white) (equal value (atom 'white)))
+            (all (equal house_position yellow) (equal value (atom 'yellow)))
+            (all (equal house_position blue) (equal value (atom 'blue)))))
+
+    (def (nation_at house_position value)
+        (owner_at house_position value))
+
+    (def (drink_at house_position value)
+        (any
+            (all (equal house_position tea) (equal value (atom 'tea)))
+            (all (equal house_position coffee) (equal value (atom 'coffee)))
+            (all (equal house_position milk) (equal value (atom 'milk)))
+            (all (equal house_position beer) (equal value (atom 'beer)))
+            (all (equal house_position water) (equal value (atom 'water)))))
+
+    (def (smoke_at house_position value)
+        (any
+            (all (equal house_position pall_mall) (equal value (atom 'pall_mall)))
+            (all (equal house_position dunhill) (equal value (atom 'dunhill)))
+            (all (equal house_position blends) (equal value (atom 'blends)))
+            (all (equal house_position blue_master) (equal value (atom 'blue_master)))
+            (all (equal house_position prince) (equal value (atom 'prince)))))
+
+    (def (pet_at house_position value)
+        (any
+            (all (equal house_position birds) (equal value (atom 'birds)))
+            (all (equal house_position cats) (equal value (atom 'cats)))
+            (all (equal house_position horses) (equal value (atom 'horses)))
+            (all (equal house_position dogs) (equal value (atom 'dogs)))
+            (all (equal house_position zebra) (equal value (atom 'zebra)))))
+
+    (def (house_at house_position color nationality drink smoke pet)
+        (all
+            (color_at house_position color)
+            (nation_at house_position nationality)
+            (drink_at house_position drink)
+            (smoke_at house_position smoke)
+            (pet_at house_position pet)))
+
+    ; The category domains and all-different constraints are placed before
+    ; their clues so unification can prune the finite search incrementally.
+    (def solution
+        (all
+            (in_a_house red) (in_a_house green) (in_a_house white)
+            (in_a_house yellow) (in_a_house blue)
+            (all_different5 red green white yellow blue)
+
+            (in_a_house brit) (in_a_house swede) (in_a_house dane)
+            (in_a_house norwegian) (in_a_house german)
+            (all_different5 brit swede dane norwegian german)
+            (equal brit red)
+            (equal norwegian first)
+            (next_to norwegian blue)
+            (left_of green white)
+
+            (in_a_house tea) (in_a_house coffee) (in_a_house milk)
+            (in_a_house beer) (in_a_house water)
+            (all_different5 tea coffee milk beer water)
+            (equal green coffee)
+            (equal dane tea)
+            (equal milk third)
+
+            (in_a_house pall_mall) (in_a_house dunhill) (in_a_house blends)
+            (in_a_house blue_master) (in_a_house prince)
+            (all_different5 pall_mall dunhill blends blue_master prince)
+            (equal yellow dunhill)
+            (equal beer blue_master)
+            (equal german prince)
+
+            (in_a_house birds) (in_a_house cats) (in_a_house horses)
+            (in_a_house dogs) (in_a_house zebra)
+            (all_different5 birds cats horses dogs zebra)
+            (equal pall_mall birds)
+            (equal swede dogs)
+            (next_to blends cats)
+            (next_to horses dunhill)
+            (next_to water blends)))
+
+    ; Query 1 asks for the five house rows, with fields ordered as
+    ; color, nationality, drink, cigarette, pet.
+    (def query_1
+        (solve
+            (all
+                solution
+                (house_at first h1_color h1_nation h1_drink h1_smoke h1_pet)
+                (house_at second h2_color h2_nation h2_drink h2_smoke h2_pet)
+                (house_at third h3_color h3_nation h3_drink h3_smoke h3_pet)
+                (house_at fourth h4_color h4_nation h4_drink h4_smoke h4_pet)
+                (house_at fifth h5_color h5_nation h5_drink h5_smoke h5_pet))
+            (
+                (# h1_color h1_nation h1_drink h1_smoke h1_pet)
+                (# h2_color h2_nation h2_drink h2_smoke h2_pet)
+                (# h3_color h3_nation h3_drink h3_smoke h3_pet)
+                (# h4_color h4_nation h4_drink h4_smoke h4_pet)
+                (# h5_color h5_nation h5_drink h5_smoke h5_pet))))
+
+    ; Query 2 asks for the two nationalities directly. owner_at connects each
+    ; target's house position to the nationality occupying that same position.
+    (def query_2
+        (solve
+            (all solution
+                (owner_at water water_drinker)
+                (owner_at zebra zebra_owner))
+            (# water_drinker zebra_owner)))
+
+    (# query_1 query_2))

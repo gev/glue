@@ -12,3 +12,8 @@ package *
         -Wall
 
     split-sections: True
+
+source-repository-package
+    type: git
+    location: https://github.com/SnejUgal/typedKanren.git
+    tag: 3f9bbf0eef235e3a2e86ce97b6c66d8a1139584e
