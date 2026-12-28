@@ -10,7 +10,8 @@
             :nation Nation
             :drink Drink
             :brand Brand
-            :pet Pet))
+            :pet Pet)
+    )
 
     ; Rows are numbered from one, in street order.
     (def solutions
