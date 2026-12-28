@@ -1,0 +1,47 @@
+(do
+    (type Color red green white yellow blue)
+    (type Nation brit swede dane norwegian german)
+    (type Drink tea coffee milk beer water)
+    (type Brand pall_mall dunhill blends blue_master prince)
+    (type Pet birds cats horses dogs zebra)
+
+    (type House (
+            :color Color
+            :nation Nation
+            :drink Drink
+            :brand Brand
+            :pet Pet)
+    )
+
+    ; Rows are numbered from one, in street order.
+    (def solutions
+        (solve-planned House
+            (House :color red :nation brit)
+            (at 1 (House :nation norwegian))
+            (offset (-1 1) (House :nation norwegian) (House :color blue))
+            (offset 1 (House :color green) (House :color white))
+
+            (House :color green :drink coffee)
+            (House :nation dane :drink tea)
+            (at 3 (House :drink milk))
+
+            (House :color yellow :brand dunhill)
+            (House :drink beer :brand blue_master)
+            (House :nation german :brand prince)
+
+            (House :brand pall_mall :pet birds)
+            (House :nation swede :pet dogs)
+            (offset (-1 1) (House :brand blends) (House :pet cats))
+            (offset (-1 1) (House :pet horses) (House :brand dunhill))
+            (offset (-1 1) (House :drink water) (House :brand blends))))
+
+    (def houses (head solutions))
+    (def drinker (head (select (House :drink water) houses)))
+    (def owner (head (select (House :pet zebra) houses)))
+
+    (
+        :solutions solutions
+        :water_drinker drinker.nation
+        :zebra_owner owner.nation
+    )
+)

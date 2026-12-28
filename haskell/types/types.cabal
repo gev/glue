@@ -4,7 +4,7 @@ version: 0.1.0.0
 synopsis: Structural data types for Glue
 license: BSD-3-Clause
 build-type: Simple
-data-files: catalog.glue, einstein.glue
+data-files: catalog.glue, einstein.glue, einstein-planned.glue
 
 library
   hs-source-dirs: src
@@ -36,8 +36,13 @@ common search-options
   other-modules:
     Paths_types
     Types.Glue.Lib.Solve
+    Types.Glue.Lib.SolvePlanned
+    Types.Glue.Lib.Explain
+    Types.Glue.Lib.Search
+    Types.Search.Plan
     Types.Glue.Lib.Select
     Types.Search.Query
+    Types.Search.Run
     Types.Search.Prolog
     Types.Search.Kanren
     Types.Search.TypedKanren
@@ -54,4 +59,4 @@ executable einstein-types
 test-suite einstein-engines
   import: search-options
   type: exitcode-stdio-1.0
-  main-is: Main.hs
+  main-is: Engines.hs
