@@ -1,0 +1,21 @@
+(do
+    (type Color red green white yellow blue)
+    (type Drink tea coffee milk beer water)
+    (type House
+        (:position Integer
+         :color Color
+         :drink Drink))
+
+    (def (house position paint beverage)
+        (House :position position :color paint :drink beverage))
+
+    (def houses
+        (# (house 1 'yellow 'water)
+           (house 2 'blue 'tea)
+           (House :position 3 :color red :drink milk)
+           (House :position 4 :color green :drink coffee)
+           (House :position 5 :color white :drink beer)))
+
+    (:fields (describe House)
+     :colors (describe Color)
+     :rows houses))
