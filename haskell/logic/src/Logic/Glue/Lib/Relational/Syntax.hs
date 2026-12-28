@@ -35,8 +35,8 @@ solveWith solve = Special $ \case
             apply solve [condition, values]
     args -> apply finish args
   where
-    finish = NativeFunc $ \goal -> pure $ NativeFunc $ \projection ->
-        apply solve [goal, projection] >>= evalAnswer
+    finish = NativeFunc $ \goal -> pure $ NativeFunc \proj ->
+        apply solve [goal, proj] >>= evalAnswer
 
     query forms action = do
         outer <- getEnv
