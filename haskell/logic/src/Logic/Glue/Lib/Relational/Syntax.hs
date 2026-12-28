@@ -7,13 +7,13 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import Glue.Env qualified as Env
 import Glue.Eval (Eval, apply, eval, getEnv, putEnv)
-import Logic.Glue.Types (evalAnswer)
 import Glue.IR (IR (..))
 import Logic.Glue.Lib.Relational.Atom (atom)
 import Logic.Glue.Lib.Relational.Types (GlueIR, RelValue (..), bad, expectTerm, wrap)
+import Logic.Glue.Lib.Relational.Var (var)
+import Logic.Glue.Types (evalAnswer)
 import Logic.Relational.Goal (GoalExpr)
 import Logic.Relational.Term (TermRef (..))
-import Logic.Glue.Lib.Relational.Var (var)
 
 -- Glue treats (name) as a reference. In goal position a zero-argument
 -- special form can also build a goal, e.g. the empty conjunction.
