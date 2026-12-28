@@ -1,0 +1,43 @@
+(module protection.catalog
+    (export breaker_series breaking_options_ka nb1_c6 generic_c10 breaking_capacities)
+    (import protection.types)
+
+    ; Breaker catalog for the example. The family list, generic design choice and model-specific
+    ; breaking capacity have different levels of precision.
+
+    ; The family names identify alternatives in the reference material. The missing-data query
+    ; looks up a specific model record rather than matching a substring of a series name.
+    (def breaker_series (# "NXB-63S" "NXB-63" "NXB-63H"))
+
+    ; Possible values of breaking capacity expressed in kiloamperes. Even a single available
+    ; choice in this list would not establish a model-to-capacity association.
+    (def breaking_options_ka (# 4.5 6 10))
+
+    ; The reference drawing names the incoming side and its first numbered terminal. Tests reuse
+    ; this identifier to distinguish a connection on the wrong side from an absent connection.
+    (def breaker_in (BreakerPort :kind incoming :terminal terminal_1))
+
+    ; The outgoing side carries the second numbered terminal in the catalog example. Endpoint
+    ; validation reads the selected model's port, so another model may supply a different
+    ; terminal.
+    (def breaker_out (BreakerPort :kind outgoing :terminal terminal_2))
+
+    ; The separate product card describes a single-pole device with a lower rated current than
+    ; the example project requests. Tests deliberately select this entry to exercise a current
+    ; mismatch while retaining the same ports.
+    (def nb1_c6 (BreakerModel :name "CHINT NB1-63" :poles 1 :incoming breaker_in :outgoing breaker_out
+        :rated_current_a 6 :curve c))
+
+    ; An explicit rating associated with the product-card model. The number here is in kA. It is
+    ; independent of the model's nominal current in A even if the numeric values happen to
+    ; coincide.
+    (def nb1_rating (BreakingCapacity :model nb1_c6 :ka 6))
+
+    ; A generic model captures the requested current, pole count and trip curve. The description
+    ; provides a port map for testing. A specific product's breaking capacity is still unknown.
+    (def generic_c10 (BreakerModel :name "Generic C10" :poles 1 :incoming breaker_in :outgoing breaker_out
+        :rated_current_a 10 :curve c))
+
+    ; Lookup rows keyed by complete breaker models. Only the model supported by the separate
+    ; catalog fact has a row. A missing row is reported once per installed breaker ID.
+    (def breaking_capacities (# nb1_rating)))

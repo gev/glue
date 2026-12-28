@@ -1,0 +1,13 @@
+(module validation.rules
+    (export require)
+    (import validation.types)
+
+    ; Shared convention for accumulating independent findings. Callers can concatenate checks in
+    ; the order in which the user should read them.
+
+    ; A true condition returns the empty list. A false condition creates one violation. The
+    ; subject identifies the affected object. The rule selects the CLI message, and the detail
+    ; identifies the failed field or conductor role. Returning a list in both cases lets callers
+    ; collect multiple failures in one pass.
+    (def (require condition subject rule detail)
+        (if condition (range 0) (# (Violation :subject subject :rule rule :detail detail)))))

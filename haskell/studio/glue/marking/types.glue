@@ -1,0 +1,19 @@
+(module marking.types
+    (export MarkingMode Marking Label)
+
+    ; A conductor keeps its internal project ID when the sleeve text changes. A single label
+    ; record describes both ends of a physical run.
+
+    ; Endpoint mode derives text from the device and port identifiers. Sequential mode assigns
+    ; increasing decimal numbers in branch order, sharing a sequence between cables and jumpers.
+    (type MarkingMode endpoints sequential)
+
+    ; :mode selects the generation scheme. :first is the initial integer for sequential mode,
+    ; where it must be positive. The endpoint scheme ignores that number. Renumbering follows
+    ; the supplied branch order.
+    (type Marking (:mode MarkingMode :first Integer))
+
+    ; :conductor identifies the physical cable or wire. :start and :end are the texts for its
+    ; two ends. Keeping separate fields lets the checker describe a mismatch even though the
+    ; generator normally writes the same text twice.
+    (type Label (:conductor String :start String :end String)))

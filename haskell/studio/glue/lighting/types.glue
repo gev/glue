@@ -1,0 +1,23 @@
+(module lighting.types
+    (export LightingGroup Branch)
+    (import automation.types)
+    (import electrical.types)
+    (import protection.types)
+    (import wiring.types)
+
+    ; Compose the shared electrical, automation, protection and wiring records into the entities
+    ; that define this lighting example.
+
+    ; :id is the project tag for a single aggregate load. :supply describes the expected current
+    ; kind and voltage. :rated_power_w is the total rated power in watts for the entire group.
+    ; One chandelier and several spots can use exactly this representation. The report never
+    ; multiplies this value by a fixture count.
+    (type LightingGroup (:id String :supply Supply :rated_power_w Float))
+
+    ; :load is the aggregate load. :channel selects one relay channel and :breaker identifies
+    ; its protection. :cable is the multicore run and :jumper the panel wire. :neutral and
+    ; :earth identify the return and protective buses. This record describes the intended
+    ; arrangement. Actual terminal pairs are supplied separately so the validator can detect
+    ; omissions and swaps.
+    (type Branch (:load LightingGroup :channel RelayChannel :breaker CircuitBreaker
+                  :cable Cable :jumper Wire :neutral Bus :earth Bus)))

@@ -1,0 +1,13 @@
+(module main
+    (export main)
+    (import lighting.project)
+    (import lighting.rules)
+
+    ; Application entry point. The project provides the data and the rules provide the report
+    ; function. Both modules can also be imported independently by tests.
+
+    ; Evaluate the example once and export its structured report. The list around branch is
+    ; significant: adding another branch here enables project-wide channel, ID and sleeve
+    ; checks. Supply the corresponding complete list of connections as the second argument. The
+    ; CLI renders violations, missing fields, labels and connections from this value.
+    (def main (report (# branch) connections marking)))

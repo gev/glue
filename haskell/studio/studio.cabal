@@ -1,0 +1,29 @@
+cabal-version: 3.8
+name: studio
+version: 0.1.0.0
+synopsis: Validate lighting circuits with Glue and Prolog
+license: BSD-3-Clause
+build-type: Simple
+data-dir: glue
+data-files: **/*.glue
+extra-source-files: README.md
+
+common studio-options
+  default-language: GHC2024
+  default-extensions: OverloadedStrings
+  ghc-options: -Wall
+  build-depends: base, containers, filepath, glue, logic, text, types
+  hs-source-dirs: src
+  other-modules: Lighting, ModuleLoader, Paths_studio, Report
+  autogen-modules: Paths_studio
+
+executable studio
+  import: studio-options
+  hs-source-dirs: app
+  main-is: Main.hs
+
+test-suite lighting-validation
+  import: studio-options
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Main.hs

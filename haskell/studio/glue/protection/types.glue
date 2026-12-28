@@ -1,0 +1,38 @@
+(module protection.types
+    (export BreakerRequirement TripCurve BreakerPort BreakerModel BreakingCapacity CircuitBreaker)
+    (import electrical.types)
+
+    ; Keep project requirements, selected breaker data and evidence for a particular model
+    ; distinct. A catalog lookup can be incomplete even when the project checks pass.
+
+    ; The lowercase symbols denote the B, C and D trip curves. The project selects its required
+    ; curve explicitly. This enum carries no timing calculation.
+    ; For example, the lighting policy selects the middle alternative. A model with the same
+    ; current rating but a different curve fails the combined pole-and-curve check.
+    (type TripCurve b c d)
+
+    ; :poles specifies the required pole count and :curve the required trip curve for a project.
+    ; The current requirement varies by circuit and is recorded on the installed breaker
+    ; instead.
+    (type BreakerRequirement (:poles Integer :curve TripCurve))
+
+    ; :kind identifies the side of the breaker. :terminal gives the terminal on that side. The
+    ; port index and the printed terminal number are separate identifiers; the connection rule
+    ; compares both.
+    (type BreakerPort (:kind PortKind :terminal TerminalName))
+
+    ; :name identifies the catalog entry. :poles counts poles, :rated_current_a is rated current
+    ; in amperes and :curve is the trip curve. :incoming and :outgoing carry the two port
+    ; definitions. Changing a terminal changes the endpoint expected by the wiring rule.
+    (type BreakerModel (:name String :poles Integer :rated_current_a Integer
+                        :curve TripCurve :incoming BreakerPort :outgoing BreakerPort))
+
+    ; :model is the complete model record used for equality in the catalog lookup. :ka is the
+    ; breaking capacity in kiloamperes. Keeping this fact separate lets the validator
+    ; distinguish unknown capacity from a measured value of zero.
+    (type BreakingCapacity (:model BreakerModel :ka Number))
+
+    ; :id identifies one installed breaker. :model is the selected model. :required_current_a is
+    ; the current in amperes required by the design. Saving both values allows a mismatch to be
+    ; reported even if every connection is present.
+    (type CircuitBreaker (:id String :model BreakerModel :required_current_a Integer)))

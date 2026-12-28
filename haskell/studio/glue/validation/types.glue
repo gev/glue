@@ -1,0 +1,16 @@
+(module validation.types
+    (export Violation MissingData)
+
+    ; Records exchanged between Glue rules, the Haskell renderer and regression tests. The
+    ; distinction between an observed violation and an absent catalog value determines how the
+    ; report is consumed.
+
+    ; :subject is the affected device, conductor or project ID. :rule identifies the failed
+    ; predicate. :detail identifies the field or role involved. Both codes are symbols, so
+    ; callers can compare results without depending on the language of the CLI.
+    (type Violation (:subject String :rule Symbol :detail Symbol))
+
+    ; :subject is the device that needs a catalog value. :field is the symbolic field name. A
+    ; missing value is counted separately and does not by itself suppress labels or set the
+    ; violation exit status.
+    (type MissingData (:subject String :field Symbol)))

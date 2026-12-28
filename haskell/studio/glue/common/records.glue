@@ -1,0 +1,20 @@
+(module common.records
+    (export each select)
+
+    ; Small list operations for Glue records. Use them for rows with enum-valued fields so
+    ; callbacks see the evaluated records.
+
+    ; Call fn once per row in input order. The list binding currently re-evaluates record fields
+    ; when applying a callback directly. Mapping the integer indices and passing the selected
+    ; record through a local expression keeps enum symbols intact. The result has one element
+    ; per row. An empty input makes no calls.
+    (def (each fn rows)
+        ; The last valid index is length minus one. The range upper bound is exclusive.
+        (map (lambda (i) (fn (head (drop i rows)))) (range (length rows))))
+
+    ; Keep every row for which predicate returns true, preserving order and duplicates. Each
+    ; match contributes a singleton list and each rejection contributes an empty list.
+    ; Flattening those lists preserves the count used by the ownership and uniqueness checks.
+    (def (select predicate rows)
+        ; Wrap a retained row in a list before flattening so the row itself remains an object.
+        (flatten (each (lambda (row) (if (predicate row) (# row) (range 0))) rows))))
