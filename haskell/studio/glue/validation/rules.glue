@@ -1,5 +1,8 @@
 (module validation.rules
-    (export require)
+    (export
+        require
+    )
+
     (import validation.types)
 
     ; Shared convention for accumulating independent findings. Callers can concatenate checks in
@@ -10,4 +13,8 @@
     ; identifies the failed field or conductor role. Returning a list in both cases lets callers
     ; collect multiple failures in one pass.
     (def (require condition subject rule detail)
-        (if condition (range 0) (# (Violation :subject subject :rule rule :detail detail)))))
+        (if condition
+            (range 0)
+            ((Violation :subject subject :rule rule :detail detail)))
+    )
+)

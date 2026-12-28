@@ -1,5 +1,11 @@
 (module wiring.connections
-    (export pin connect wire_link check_link)
+    (export
+        pin
+        connect
+        wire_link
+        check_link
+    )
+
     (import common.records)
     (import electrical.types)
     (import validation.rules)
@@ -12,25 +18,44 @@
     ; endpoint. For example, a relay input and output share the same channel index but have
     ; distinct names.
     (def (pin device kind index name)
-        (Terminal :port (Port :device device :kind kind :index index) :name name))
+        (Terminal
+            :port (Port :device device :kind kind :index index)
+            :name name
+        )
+    )
 
     ; Convert an installed core into a connection row. Capture the cable ID and the core index
     ; so later checks can match the row without needing the full product specification. Preserve
     ; both supplied ends.
     (def (connect core a b)
-        (Connection :conductor core.cable.id :index core.index :a a :b b))
+        (Connection
+            :conductor core.cable.id
+            :index core.index
+            :a a
+            :b b
+        )
+    )
 
     ; A single wire has one conductor at index one. Use the same connection shape as a cable
     ; core so missing, duplicate and swapped-end checks apply to both kinds of run.
     (def (wire_link wire a b)
-        (Connection :conductor wire.id :index 1 :a a :b b))
+        (Connection
+            :conductor wire.id
+            :index 1
+            :a a
+            :b b
+        )
+    )
 
     ; Compare both complete terminal records in either orientation. Reversing a drawing's
     ; traversal should preserve connectivity. Changing just the channel or contact name still
     ; changes the terminal.
     (def (same_ends x y)
-        (or (and (eq x.a y.a) (eq x.b y.b))
-            (and (eq x.a y.b) (eq x.b y.a))))
+        (or
+            (and (eq x.a y.a) (eq x.b y.b))
+            (and (eq x.a y.b) (eq x.b y.a))
+        )
+    )
 
     ; Find rows with the expected conductor ID and index. Exactly one match permits an endpoint
     ; comparison. Zero matches produce a missing link, and multiple rows produce a duplicate
@@ -39,16 +64,34 @@
     (def (check_link links expected role)
         ; Ignore endpoint orientation during lookup. A duplicated key must be reported before
         ; comparing any individual pair of pins.
-        (def matches (select (lambda (item)
-            (and (eq item.conductor expected.conductor)
-                 (eq item.index expected.index))) links))
+        (def matches
+            (select
+                (lambda (item)
+                    (and
+                        (eq item.conductor expected.conductor)
+                        (eq item.index expected.index)
+                    )
+                )
+                links
+            )
+        )
         ; Only a unique match can be inspected with head. This guard also keeps the empty case
         ; from being dereferenced.
         (if (eq (length matches) 1)
             ; A unique row can still have a wrong endpoint. The detail carries the expected
             ; role.
-            (require (same_ends (head matches) expected) expected.conductor 'wrong_endpoints role)
+            (require
+                (same_ends (head matches) expected)
+                expected.conductor 'wrong_endpoints role
+            )
             ; Keep the zero and multiple match cases separate. Choosing an arbitrary duplicate
             ; would hide the extra definition.
-            (require false expected.conductor
-                (if (eq (length matches) 0) 'missing_connection 'duplicate_connection) role))))
+            (require
+                false expected.conductor
+                (if (eq (length matches) 0)
+                    'missing_connection
+                    'duplicate_connection)
+                role
+            ))
+    )
+)

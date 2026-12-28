@@ -1,5 +1,9 @@
 (module lighting.connections
-    (export check_connections known_link)
+    (export
+        check_connections
+        known_link
+    )
+
     (import common.records)
     (import validation.rules)
     (import wiring.types)
@@ -21,22 +25,35 @@
         ((neutral_core N distribution tap))
         ; The protective role selects a distinct bus even though its tap name matches the
         ; neutral tap.
-        ((earth_core PE distribution tap)))
+        ((earth_core PE distribution tap))
+    )
 
     ; Resolve the switched core once at module evaluation. The result names the load's L
     ; terminal and the relay contact input. Device and channel selection are deferred until the
     ; rule sees a particular branch.
-    (def phase_route (solve (?name ?kind ?terminal) (route phase ?name ?kind ?terminal)))
+    (def phase_route
+        (solve (?name ?kind ?terminal)
+            (route phase ?name ?kind ?terminal)
+        )
+    )
 
     ; Look up the N contact and a distribution tap. This route shares its target port kind with
     ; the protective conductor. The returned load terminal name selects the neutral bus for the
     ; current branch.
-    (def neutral_route (solve (?name ?kind ?terminal) (route neutral_core ?name ?kind ?terminal)))
+    (def neutral_route
+        (solve (?name ?kind ?terminal)
+            (route neutral_core ?name ?kind ?terminal)
+        )
+    )
 
     ; Resolve the protective conductor's PE name and tap. It uses the earth bus of this branch.
     ; The bus role is checked separately, so a wrong role and an incorrect terminal pair can
     ; both be reported.
-    (def earth_route (solve (?name ?kind ?terminal) (route earth_core ?name ?kind ?terminal)))
+    (def earth_route
+        (solve (?name ?kind ?terminal)
+            (route earth_core ?name ?kind ?terminal)
+        )
+    )
 
     ; For one intended branch, validate the roles of the two buses, expand the catalog's core
     ; plan into expected connections, and then check the panel jumper. Search the entire
@@ -63,36 +80,72 @@
         (def (load_link i endpoints)
             ; Phase selects the relay. The other routes share a tap name, so distinguish the
             ; neutral and earth buses by the load-side terminal.
-            (def target (if (eq endpoints.kind 'contact) channel.module.id
-                (if (eq endpoints.name 'N) path.neutral.id path.earth.id)))
+            (def target
+                (if (eq endpoints.kind 'contact)
+                    channel.module.id
+                    (if (eq endpoints.name 'N)
+                        path.neutral.id
+                        path.earth.id))
+            )
             ; Contacts use the selected relay channel. Both distribution buses use the first
             ; logical tap in this example.
-            (def index (if (eq endpoints.kind 'contact) channel.index 1))
-            (connect (Core :cable cable :index i)
+            (def index
+                (if (eq endpoints.kind 'contact)
+                    channel.index
+                    1)
+            )
+            (connect
+                (Core :cable cable :index i)
                 (pin load.id 'supply load.supply.voltage_v endpoints.name)
-                (pin target endpoints.kind index endpoints.terminal)))
-        (flatten (#
-            ; The bus named by the neutral field must also declare the neutral role.
-            (require (eq path.neutral.role 'N) path.neutral.id 'wrong_bus 'N)
-            ; Check the earth role independently. A correct-looking bus name alone is
-            ; insufficient.
-            (require (eq path.earth.role 'PE) path.earth.id 'wrong_bus 'PE)
-            ; The index locates the actual physical row and the role selects its expected route.
-            ; Their combination distinguishes a missing PE row from a neutral row connected to
-            ; the wrong bus.
-            (each (lambda (core)
-                ; Map the three typed roles to the three query results. The role enum limits the
-                ; final alternative to the protective core.
-                (def route_info (if (eq core.role 'L) phase_route
-                    (if (eq core.role 'N) neutral_route earth_route)))
-                (check_link links (load_link core.index route_info) core.role)) lighting_cores)
-            ; The jumper is checked after the cable. The relay uses the second contact of the
-            ; chosen channel. The breaker model supplies the output terminal name, while its
-            ; port index stays one.
-            (check_link links (wire_link path.jumper
-                (pin channel.module.id model.contact.kind channel.index model.contact.second)
-                ; The fixed port position is separate from the model’s numbered output contact.
-                (pin breaker.id breaker.model.outgoing.kind 1 breaker.model.outgoing.terminal)) 'jumper))))
+                (pin target endpoints.kind index endpoints.terminal)
+            )
+        )
+        (flatten
+            (#
+                ; The bus named by the neutral field must also declare the neutral role.
+                (require (eq path.neutral.role 'N) path.neutral.id 'wrong_bus 'N)
+                ; Check the earth role independently. A correct-looking bus name alone is
+                ; insufficient.
+                (require (eq path.earth.role 'PE) path.earth.id 'wrong_bus 'PE)
+                ; The index locates the actual physical row and the role selects its expected route.
+                ; Their combination distinguishes a missing PE row from a neutral row connected to
+                ; the wrong bus.
+                (each
+                    (lambda (core)
+                        ; Map the three typed roles to the three query results. The role enum limits the
+                        ; final alternative to the protective core.
+                        (def route_info
+                            (if (eq core.role 'L)
+                                phase_route
+                                (if (eq core.role 'N) neutral_route earth_route)
+                            )
+                        )
+                        (check_link links (load_link core.index route_info) core.role)
+                    )
+                    lighting_cores
+                )
+                ; The jumper is checked after the cable. The relay uses the second contact of the
+                ; chosen channel. The breaker model supplies the output terminal name, while its
+                ; port index stays one.
+                (check_link
+                    links
+                    (wire_link
+                        path.jumper
+                        (pin
+                            channel.module.id model.contact.kind channel.index
+                            model.contact.second
+                        )
+                        ; The fixed port position is separate from the model’s numbered output contact.
+                        (pin
+                            breaker.id breaker.model.outgoing.kind 1
+                            breaker.model.outgoing.terminal
+                        )
+                    )
+                    'jumper
+                )
+            )
+        )
+    )
 
     ; For one submitted row, count how many branches own this conductor and index. A cable owns
     ; its declared range of cores; a jumper owns index one. Zero owners means an unknown run or
@@ -101,10 +154,30 @@
     (def (known_link branches item)
         ; Search both ownership forms. A key shared by different branches is ambiguous even if
         ; one of its rows happens to have the expected terminals.
-        (def owners (select (lambda (path)
-            (or (and (eq item.conductor path.cable.id)
-                     (and (>= item.index 1) (<= item.index path.cable.spec.cores)))
-                (and (eq item.conductor path.jumper.id) (eq item.index 1)))) branches))
+        (def owners
+            (select
+                (lambda (path)
+                    (or
+                        (and
+                            (eq item.conductor path.cable.id)
+                            (and (>= item.index 1) (<= item.index path.cable.spec.cores))
+                        )
+                        (and
+                            (eq item.conductor path.jumper.id)
+                            (eq item.index 1)
+                        )
+                    )
+                )
+                branches
+            )
+        )
         ; The count includes the branch that declared the run. Zero or multiple owners make the
         ; key unusable.
-        (require (eq (length owners) 1) item.conductor 'unknown_or_shared_conductor 'index)))
+        (require
+            (eq (length owners) 1)
+            item.conductor
+            'unknown_or_shared_conductor
+            'index
+        )
+    )
+)

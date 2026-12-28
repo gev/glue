@@ -1,5 +1,8 @@
 (module tests.lighting.report_cases
-    (export main)
+    (export
+        main
+    )
+
     (import electrical.types)
     (import automation.types)
     (import automation.catalog)
@@ -30,8 +33,16 @@
         (def unit (RelayModule :id "A18" :model relay_12))
         ; Use a synthetic record with an explicit output contact. The terminal choice varies
         ; between samples without editing the shared catalog.
-        (def model (BreakerModel :name "Fixture" :poles 1 :curve c :rated_current_a 10
-                :incoming generic_c10.incoming :outgoing (BreakerPort :kind outgoing :terminal terminal_name)))
+        (def model
+            (BreakerModel
+                :name "Fixture"
+                :poles 1
+                :curve c
+                :rated_current_a 10
+                :incoming generic_c10.incoming
+                :outgoing (BreakerPort :kind outgoing :terminal terminal_name)
+            )
+        )
         ; The synthetic breaker meets the requested nominal current and has no breaking capacity
         ; row. This creates a predictable missing field.
         (def protection (CircuitBreaker :id "QF52" :model model :required_current_a 10))
@@ -48,8 +59,17 @@
         (def earth (Bus :id "PE68" :role PE))
         ; Keep the input record for the Haskell side of the test. Its expected output can be
         ; built without reading the generated marks.
-        (def path (Branch :load load :channel (RelayChannel :module unit :index index)
-                :breaker protection :neutral neutral :earth earth :cable line :jumper wire))
+        (def path
+            (Branch
+                :load load
+                :channel (RelayChannel :module unit :index index)
+                :breaker protection
+                :neutral neutral
+                :earth earth
+                :cable line
+                :jumper wire
+            )
+        )
         ; Create one load terminal at the project supply voltage. The caller chooses the contact
         ; name for the current core.
         (def (load_pin name) (pin load.id 'supply mains.voltage_v name))
@@ -58,22 +78,38 @@
         (def (core i) (Core :cable line :index i))
         ; Place the jumper first with its breaker end first, then the protective, switched and
         ; neutral cores. Removing the first row leaves exactly the three cable rows.
-        (def links (#
-                (wire_link wire (pin protection.id 'outgoing 1 terminal_name) (pin unit.id 'contact index 'output))
+        (def links
+            (#
+                (wire_link
+                    wire
+                    (pin protection.id 'outgoing 1 terminal_name)
+                    (pin unit.id 'contact index 'output)
+                )
                 (connect (core 3) (load_pin 'PE) (pin earth.id 'distribution 1 'tap))
                 (connect (core 1) (load_pin 'L) (pin unit.id 'contact index 'input))
-                (connect (core 2) (load_pin 'N) (pin neutral.id 'distribution 1 'tap))))
+                (connect (core 2) (load_pin 'N) (pin neutral.id 'distribution 1 'tap))
+            )
+        )
         ; The host builds its expected output from path and policy. The valid and invalid fields
         ; are independently rendered outcomes from the same input definition.
-        (:path path :policy policy :valid (report (# path) links policy)
-            :invalid (report (# path) (drop 1 links) policy)))
+        (
+            :path path
+            :policy policy
+            :valid (report (# path) links policy)
+            :invalid (report (# path) (drop 1 links) policy)
+        )
+    )
 
     ; Both samples use the same generator. The first uses the last available channel, an
     ; alternate terminal and endpoint labels. The second selects a different channel and
     ; terminal and starts a numeric sequence. Each row must render both a valid and a broken
     ; report, so the two rows exercise four complete outputs.
-    (def main (#
+    (def main
+        (#
             ; Endpoint mode exercises the upper channel boundary and an alternate terminal.
             (sample 12 'terminal_1 (Marking :mode endpoints :first 1))
             ; Sequential mode varies the channel, terminal and initial sleeve number.
-            (sample 7 'terminal_2 (Marking :mode sequential :first 87)))))
+            (sample 7 'terminal_2 (Marking :mode sequential :first 87))
+        )
+    )
+)

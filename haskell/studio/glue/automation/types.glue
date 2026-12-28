@@ -1,5 +1,10 @@
 (module automation.types
-    (export RelayModel RelayModule RelayChannel)
+    (export
+        RelayModel
+        RelayModule
+        RelayChannel
+    )
+
     (import electrical.types)
 
     ; Separate a catalog model, an installed module and a channel assignment. A module can serve
@@ -12,17 +17,33 @@
     ; :min_voltage_v and :max_voltage_v bound the contact voltage in volts, inclusively.
     ; :max_current_a records the contact rating in amperes. Validation currently compares
     ; voltage and current kind only.
-    (type RelayModel (:name String :channels Integer
-                      :power PortSpec :control PortSpec :contact PortSpec
-                      :power_supply Supply :switches_ac Bool :switches_dc Bool
-                      :min_voltage_v Integer :max_voltage_v Integer :max_current_a Number))
+    (type RelayModel (
+            :name String
+            :channels Integer
+            :power PortSpec
+            :control PortSpec
+            :contact PortSpec
+            :power_supply Supply
+            :switches_ac Bool
+            :switches_dc Bool
+            :min_voltage_v Integer
+            :max_voltage_v Integer
+            :max_current_a Number
+        ))
 
     ; :id is the project tag shared by all references to this installed unit. :model supplies
     ; its capabilities. Two units of the same model can both use channel one because their IDs
     ; differ. Reusing an ID with different model data gives an identity conflict.
-    (type RelayModule (:id String :model RelayModel))
+    (type RelayModule (
+            :id String
+            :model RelayModel
+        ))
 
     ; :module refers to the installed device and :index selects a channel, counting from one.
     ; The pair is the allocation key. An integer outside the model range is representable so
     ; validation can report the offending load.
-    (type RelayChannel (:module RelayModule :index Integer)))
+    (type RelayChannel (
+            :module RelayModule
+            :index Integer
+        ))
+)

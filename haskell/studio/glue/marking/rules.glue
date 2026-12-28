@@ -1,5 +1,10 @@
 (module marking.rules
-    (export valid_id label check_labels)
+    (export
+        valid_id
+        label
+        check_labels
+    )
+
     (import common.records)
     (import marking.types)
     (import validation.rules)
@@ -17,16 +22,41 @@
         (def suffix (drop (length prefix) id))
         ; Membership in the ten-character alphabet is explicit. The filter keeps exactly one
         ; occurrence for an ASCII digit and none otherwise.
-        (def (digit ch) (eq (length (filter (lambda (x) (eq x ch)) "0123456789")) 1))
-        (and (eq (take (length prefix) id) prefix)
-            (and (> (length suffix) 0)
-                (and (ne (take 1 suffix) "0")
-                     (eq (length (filter digit suffix)) (length suffix))))))
+        (def (digit ch)
+            (eq
+                (length
+                    (filter
+                        (lambda (x)
+                            (eq x ch)
+                        )
+                        "0123456789"
+                    )
+                )
+                1
+            )
+        )
+        (and
+            (eq (take (length prefix) id) prefix)
+            (and
+                (> (length suffix) 0)
+                (and
+                    (ne (take 1 suffix) "0")
+                    (eq (length (filter digit suffix)) (length suffix))
+                )
+            )
+        )
+    )
 
     ; Produce a label for one conductor ID with identical text at both ends. The ID is the join
     ; key for the connection table. It stays fixed even if the text is changed from endpoint
     ; names to a serial number.
-    (def (label id text) (Label :conductor id :start text :end text))
+    (def (label id text)
+        (Label
+            :conductor id
+            :start text
+            :end text
+        )
+    )
 
     ; Check all marks in input order. Compare each start with its end and count occurrences of
     ; its start text across the full list. A repeated text is reported for every affected
@@ -37,11 +67,26 @@
         (def (check_mark mark)
             ; Include the current mark, so one matching start is the only acceptable count. A
             ; difference at the other end has its own finding.
-            (def peers (select (lambda (other) (eq other.start mark.start)) marks))
-            (flatten (#
-                ; Check the two printed ends even for manually supplied label records.
-                (require (eq mark.start mark.end) mark.conductor 'label_mismatch 'ends)
-                ; Use the entire marking batch to catch collisions between a cable and a panel
-                ; wire as well as collisions within either category.
-                (require (eq (length peers) 1) mark.conductor 'duplicate_label 'mark))))
-        (flatten (each check_mark marks))))
+            (def peers
+                (select
+                    (lambda (other)
+                        (eq other.start mark.start)
+                    )
+                    marks
+                )
+            )
+            (flatten
+                (#
+                    ; Check the two printed ends even for manually supplied label records.
+                    (require (eq mark.start mark.end) mark.conductor 'label_mismatch 'ends)
+                    ; Use the entire marking batch to catch collisions between a cable and a panel
+                    ; wire as well as collisions within either category.
+                    (require (eq (length peers) 1) mark.conductor 'duplicate_label 'mark)
+                )
+            )
+        )
+        (flatten
+            (each check_mark marks)
+        )
+    )
+)

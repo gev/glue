@@ -1,5 +1,8 @@
 (module automation.rules
-    (export check_channel)
+    (export
+        check_channel
+    )
+
     (import common.records)
     (import validation.rules)
 
@@ -17,23 +20,50 @@
         (def model channel.module.model)
         ; Include the current channel in the search. A count of one means exclusive ownership.
         ; Another module using the same numeric index belongs to a different allocation.
-        (def peers (select (lambda (other)
-            (and (eq other.module.id channel.module.id)
-                 (eq other.index channel.index))) channels))
-        (flatten (#
-            ; Use inclusive bounds. The device starts numbering at one, and its last declared
-            ; channel is usable.
-            (require (and (>= channel.index 1) (<= channel.index model.channels))
-                load.id 'unknown_channel 'channel)
-            ; Count the requesting branch itself. An occupied channel must be reported for both
-            ; loads that claim it.
-            (require (eq (length peers) 1) load.id 'channel_in_use 'channel)
-            ; Use the voltage interval of the switched contact. Auxiliary DC power has its own
-            ; supply record.
-            (require (and (>= load.supply.voltage_v model.min_voltage_v)
-                          (<= load.supply.voltage_v model.max_voltage_v))
-                load.id 'relay_voltage_mismatch 'voltage_v)
-            ; Consult the flag for the actual supply kind. Matching a voltage bound does not
-            ; imply support for both AC and DC.
-            (require (if (eq load.supply.kind 'ac) model.switches_ac model.switches_dc)
-                load.id 'relay_current_kind_mismatch 'kind)))))
+        (def peers
+            (select
+                (lambda (other)
+                    (and
+                        (eq other.module.id channel.module.id)
+                        (eq other.index channel.index)
+                    )
+                )
+                channels
+            )
+        )
+        (flatten
+            (
+                ; Use inclusive bounds. The device starts numbering at one, and its last declared
+                ; channel is usable.
+                (require
+                    (and
+                        (>= channel.index 1)
+                        (<= channel.index model.channels)
+                    )
+                    load.id 'unknown_channel 'channel
+                )
+                ; Count the requesting branch itself. An occupied channel must be reported for both
+                ; loads that claim it.
+                (require (eq (length peers) 1) load.id 'channel_in_use 'channel)
+                ; Use the voltage interval of the switched contact. Auxiliary DC power has its own
+                ; supply record.
+                (require
+                    (and
+                        (>= load.supply.voltage_v model.min_voltage_v)
+                        (<= load.supply.voltage_v model.max_voltage_v)
+                    )
+                    load.id 'relay_voltage_mismatch 'voltage_v
+                )
+                ; Consult the flag for the actual supply kind. Matching a voltage bound does not
+                ; imply support for both AC and DC.
+                (require
+                    (if (eq load.supply.kind 'ac)
+                        model.switches_ac
+                        model.switches_dc
+                    )
+                    load.id 'relay_current_kind_mismatch 'kind
+                )
+            )
+        )
+    )
+)

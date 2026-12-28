@@ -1,5 +1,9 @@
 (module lighting.marking
-    (export check_ids labels)
+    (export
+        check_ids
+        labels
+    )
+
     (import common.records)
     (import marking.rules)
     (import validation.rules)
@@ -22,29 +26,58 @@
         ; Both participate in record equality.
         (def breaker path.breaker)
         ; Count occurrences by load ID alone, including the branch under test.
-        (def loads (select (lambda (other) (eq other.load.id load.id)) branches))
+        (def loads
+            (select
+                (lambda (other)
+                    (eq other.load.id load.id)
+                )
+                branches
+            )
+        )
         ; Select only inconsistent duplicates. A second channel referencing the exact same
         ; module is allowed.
-        (def modules (select (lambda (other)
-            (and (eq other.channel.module.id unit.id) (ne other.channel.module unit))) branches))
+        (def modules
+            (select
+                (lambda (other)
+                    (and
+                        (eq other.channel.module.id unit.id)
+                        (ne other.channel.module unit)
+                    )
+                )
+                branches
+            )
+        )
         ; Detect two versions of one breaker. A difference in the required current also makes
         ; the descriptions inconsistent.
-        (def breakers (select (lambda (other)
-            (and (eq other.breaker.id breaker.id) (ne other.breaker breaker))) branches))
-        (flatten (#
-            ; Lighting devices use the load prefix and a positive ordinal.
-            (require (valid_id load.id "L") load.id 'invalid_id 'lighting)
-            ; The shared automation namespace covers all module families, including this relay.
-            (require (valid_id unit.id "A") unit.id 'invalid_id 'automation)
-            ; The breaker prefix has two letters. The ordinal starts immediately after both.
-            (require (valid_id breaker.id "QF") breaker.id 'invalid_id 'breaker)
-            ; One load tag represents one group even if multiple physical fixtures belong to it.
-            (require (eq (length loads) 1) load.id 'duplicate_id 'lighting)
-            ; All references to one module ID must describe the same installed unit.
-            (require (eq (length modules) 0) unit.id 'conflicting_id 'automation)
-            ; All uses of a breaker must agree on its full record, including the project
-            ; requirement.
-            (require (eq (length breakers) 0) breaker.id 'conflicting_id 'breaker))))
+        (def breakers
+            (select
+                (lambda (other)
+                    (and
+                        (eq other.breaker.id breaker.id)
+                        (ne other.breaker breaker)
+                    )
+                )
+                branches
+            )
+        )
+        (flatten
+            (#
+                ; Lighting devices use the load prefix and a positive ordinal.
+                (require (valid_id load.id "L") load.id 'invalid_id 'lighting)
+                ; The shared automation namespace covers all module families, including this relay.
+                (require (valid_id unit.id "A") unit.id 'invalid_id 'automation)
+                ; The breaker prefix has two letters. The ordinal starts immediately after both.
+                (require (valid_id breaker.id "QF") breaker.id 'invalid_id 'breaker)
+                ; One load tag represents one group even if multiple physical fixtures belong to it.
+                (require (eq (length loads) 1) load.id 'duplicate_id 'lighting)
+                ; All references to one module ID must describe the same installed unit.
+                (require (eq (length modules) 0) unit.id 'conflicting_id 'automation)
+                ; All uses of a breaker must agree on its full record, including the project
+                ; requirement.
+                (require (eq (length breakers) 0) breaker.id 'conflicting_id 'breaker)
+            )
+        )
+    )
 
     ; For each branch, emit two labels in physical run order: cable first, jumper second.
     ; Endpoint mode shares the relay-channel address between those two texts. Sequential mode
@@ -69,10 +102,24 @@
             (#
                 ; The cable starts at the lighting group. Its endpoint label ends at the
                 ; addressed relay port.
-                (label path.cable.id (if sequential_mode (decimal number)
-                    (concat path.load.id (concat "-" port))))
+                (label
+                    path.cable.id
+                    (if sequential_mode
+                        (decimal number)
+                        (concat path.load.id (concat "-" port)))
+                )
                 ; Reuse the same channel address on the jumper. Sequential mode advances once
                 ; for this second physical run.
-                (label path.jumper.id (if sequential_mode (decimal (+ number 1))
-                    (concat port (concat "-" path.breaker.id))))))
-        (flatten (map pair (range (length branches))))))
+                (label
+                    path.jumper.id
+                    (if sequential_mode
+                        (decimal (+ number 1))
+                        (concat port (concat "-" path.breaker.id)))
+                )
+            )
+        )
+        (flatten
+            (map pair (range (length branches)))
+        )
+    )
+)
