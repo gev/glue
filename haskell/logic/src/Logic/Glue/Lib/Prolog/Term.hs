@@ -50,9 +50,13 @@ decodePredicate arguments = bad ["predicate name followed by logic terms"] (List
 -- Resolve relation names against the selected program at search time.
 -- This also permits recursive and forward references during definition.
 decodeGoal :: GlueIR -> Eval (Goal.Goal Text)
-decodeGoal (List args@(Symbol name : _))
-    | name `notElem` ["equal", "member", "permute"] =
-        Goal.Call <$> decodePredicate args
+decodeGoal (List [Symbol "equal", left, right]) =
+    Goal.Unify <$> decodeTerm left <*> decodeTerm right
+decodeGoal (List [Symbol "member", element, values]) =
+    Goal.Member <$> decodeTerm element <*> decodeTerm values
+decodeGoal (List [Symbol "permute", input, output]) =
+    Goal.Permute <$> decodeTerm input <*> decodeTerm output
+decodeGoal (List args@(Symbol _ : _)) = Goal.Call <$> decodePredicate args
 decodeGoal expr = eval expr >>= expectGoal "goal"
 
 -- | Permute a finite list.

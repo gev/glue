@@ -9,8 +9,7 @@ maintainer: gazdovsky@gmail.com
 category: Web
 build-type: Simple
 data-files:
-  einstein-kanren.glue
-  einstein-prolog.glue
+  einstein.glue
 
 common common-options
   build-depends:
@@ -42,7 +41,6 @@ library
     Logic.Glue.Lib.Kanren.Solve
     Logic.Glue.Lib.Prolog
     Logic.Glue.Lib.Prolog.Equal
-    Logic.Glue.Lib.Prolog.Program
     Logic.Glue.Lib.Prolog.Rule
     Logic.Glue.Lib.Prolog.Solve
     Logic.Glue.Lib.Prolog.Term

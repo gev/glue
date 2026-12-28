@@ -13,7 +13,6 @@ module Logic.Glue.Lib.Prolog.Types (
     bad,
     expectGoal,
     expectRelation,
-    expectProgram,
     answerObject,
 ) where
 
@@ -25,7 +24,6 @@ import Glue.IR (IR (..), extractValue, hostValue)
 import Logic.Glue.Types (GlueIR, bad)
 import Logic.Prolog.Clause (Clause)
 import Logic.Prolog.Goal (Goal)
-import Logic.Prolog.Program (Program)
 import Logic.Prolog.Substitution (Substitution, reify)
 import Logic.Prolog.Term (Term (Var, Atom, Struct))
 import Logic.Prolog.Term qualified as Term
@@ -35,7 +33,6 @@ import Logic.Prolog.Variable (Variable (..))
 data LogicValue
     = LogicGoalValue (Goal Text)
     | LogicRelationValue [Clause Text]
-    | LogicProgramValue (Program Text)
 
 wrap :: LogicValue -> GlueIR
 wrap = NativeValue . hostValue
@@ -57,11 +54,6 @@ expectRelation label value = expectLogicValue label value >>= \case
     LogicRelationValue clauses -> pure clauses
     _ -> bad [label <> " must be a relation"] value
 
-expectProgram :: Text -> GlueIR -> Eval (Program Text)
-expectProgram label value = expectLogicValue label value >>= \case
-    LogicProgramValue value' -> pure value'
-    _ -> bad [label <> " must be a logic program"] value
-
 answerObject :: [Variable] -> Substitution Text -> GlueIR
 answerObject variables substitution =
     Object . Map.fromList $ map binding variables
@@ -74,11 +66,9 @@ answerObject variables substitution =
 termToIR :: Term Text -> GlueIR
 termToIR term = case term of
     Term.Sequence xs t ->
-        let tailItems = case t of
-                Nothing -> []
-                Just rest -> [List [Symbol "quote", Symbol "|"], termToIR rest]
-         in List (Symbol "#" : (map termToIR xs ++ tailItems))
-    Var (NamedVariable name) -> List [Symbol "quote", Symbol ("?" <> T.pack name)]
-    Var (FreshVariable index) -> List [Symbol "quote", Symbol ("?_" <> T.pack (show index))]
+        let tailItems = maybe [] (\rest -> [Symbol "|", termToIR rest]) t
+         in List (map termToIR xs ++ tailItems)
+    Var (NamedVariable name) -> Symbol ("?" <> T.pack name)
+    Var (FreshVariable index) -> Symbol ("?_" <> T.pack (show index))
     Atom name -> Symbol name
-    Struct name arguments -> List (Symbol "#" : List [Symbol "quote", Symbol name] : map termToIR arguments)
+    Struct name arguments -> List (Symbol name : map termToIR arguments)

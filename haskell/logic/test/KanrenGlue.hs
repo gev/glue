@@ -9,11 +9,17 @@ import Glue.Lib.Builtin (builtin)
 import Glue.Module (envFromModules)
 import Glue.Parse (parseGlue)
 import Logic.Glue.Lib.Kanren (kanren)
+import Logic.Glue.Lib.Prolog (prolog)
 import Logic.Glue.Lib.Relational (relational)
 import Logic.Glue.Lib.TypedKanren (typedKanren)
 
 main :: IO ()
-main = forM_ [kanren, typedKanren] $ \backend -> do
+main = do
+    sharedTests
+    kanrenTests
+
+kanrenTests :: IO ()
+kanrenTests = forM_ [kanren, typedKanren] $ \backend -> do
     let environment = envFromModules [relational, backend, builtin]
         query source = do
             ast <- either (fail . show) pure (parseGlue source)
@@ -29,6 +35,29 @@ main = forM_ [kanren, typedKanren] $ \backend -> do
         case result of
             Left _ -> pure ()
             Right _ -> fail ("Unexpected success: " <> show source)
+
+-- The same source should work with every backend.
+sharedTests :: IO ()
+sharedTests = forM_ [[prolog, builtin], [relational, kanren, builtin], [relational, typedKanren, builtin]] $ \modules -> do
+    let environment = envFromModules modules
+    forM_ sharedExamples $ \(source, expected) -> do
+        ast <- either (fail . show) pure (parseGlue source)
+        result <- runEvalSimple (eval (compile ast :: IR Eval)) environment
+        case result of
+            Left err -> fail (show err)
+            Right (value, _) -> unless (show value == expected) $
+                fail (show source <> " expected " <> expected <> ", got " <> show value)
+
+sharedExamples :: [(Text, String)]
+sharedExamples =
+    [ ("(do (def red 'ruby) (rule pick ((red))) (solve (?x) (pick ?x)))", "(:x ruby)")
+    , ("(do (def red 'red) (solve (?x) (equal ?x red)))", "(:x red)")
+    , ("(do (rule pick ((?x ?x)) ((?x ?y) (equal ?x red) (equal ?y blue))) (solve (?x) (pick red ?x) (equal ?x blue)))", "(:x blue)")
+    , ("(do (rule outer ((?x) (inner ?x))) (rule inner ((red))) (solve (?x) (outer ?x)))", "(:x red)")
+    , ("(do (rule edge ((?a ?b (?a ?b | _))) ((?a ?b (_ | ?tail)) (edge ?a ?b ?tail))) (rule test ((?x) (edge blue ?x (red blue green)))) (solve (?x) (test ?x)))", "(:x green)")
+    , ("(do (rule colors ((?xs) (permute (red blue) ?xs))) (solve (?x) (equal ?xs (?x red)) (colors ?xs)))", "(:x blue)")
+    , ("(do (rule test ((?x) (member ?x (red)) (equal ?x red))) (solve (?x) (test ?x)))", "(:x red)")
+    ]
 
 examples :: [(Text, String)]
 examples =

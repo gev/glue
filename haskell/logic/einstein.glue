@@ -1,7 +1,4 @@
 (do
-    ; Goals read their arguments as logic terms.
-    ; Each clause shares its ?names. Each _ is an independent variable.
-
     ; Glue values for the atoms returned by solve.
     (def red 'red)
     (def green 'green)
@@ -82,15 +79,12 @@
             (next_to (_ _ _ _ horses) (_ _ _ dunhill _) ?houses)
             (next_to (_ _ water _ _) (_ _ _ blends _) ?houses)))
 
-    (def einstein_program
-        (program first_position third_position left_of next_to solution))
-
     (
-        (solve einstein_program
+        (solve
             (?houses)
             (solution ?houses))
 
-        (solve einstein_program
+        (solve
             (?water_drinker ?zebra_owner)
             (solution ?houses)
             (member (_ ?water_drinker water _ _) ?houses)

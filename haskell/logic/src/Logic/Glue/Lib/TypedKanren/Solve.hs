@@ -37,12 +37,8 @@ solve = solveWith $ NativeFunc $ \goalValue -> pure $ NativeFunc $ \projectionVa
                     <> [unique | VariableRef unique _ <- projectedVariables]
                 )
         answers = run (solveGoal relations goal variableIds projectedVariables)
-    pure $
-        formatAnswers
-            ( map
-                (answerObject projection projectedVariables)
-                (take 10000 (mapMaybe extractAnswer answers))
-            )
+    pure $ formatAnswers
+        (map (answerObject projection projectedVariables) (take 10000 (mapMaybe extractAnswer answers)))
 
 solveGoal
     :: Relations

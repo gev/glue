@@ -7,6 +7,7 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import Glue.Env qualified as Env
 import Glue.Eval (Eval, apply, eval, getEnv, putEnv)
+import Logic.Glue.Types (evalAnswer)
 import Glue.IR (IR (..))
 import Logic.Glue.Lib.Relational.Atom (atom)
 import Logic.Glue.Lib.Relational.Types (GlueIR, RelValue (..), bad, expectTerm, wrap)
@@ -32,14 +33,17 @@ solveWith solve = Special $ \case
             condition <- eval (List (Symbol "all" : goals))
             values <- project output
             apply solve [condition, values]
-    args -> apply solve args
+    args -> apply finish args
   where
+    finish = NativeFunc $ \goal -> pure $ NativeFunc $ \projection ->
+        apply solve [goal, projection] >>= evalAnswer
+
     query forms action = do
         outer <- getEnv
         putEnv (Env.pushFrame outer)
         result <- withTerms forms action
         putEnv outer
-        pure result
+        evalAnswer result
 
     isOutput output@List{} = projection output
     isOutput output@Object{} = projection output
@@ -103,7 +107,8 @@ withTerms forms action = do
         (variables, atoms) = Set.partition isVariable free
     scope <- foldM bindVariable outer variables
     local <- foldM bindAtom (Env.pushFrame scope) atoms
-    putEnv local
+    local' <- foldM bindSymbol local (Set.toList (Set.unions (map names forms)))
+    putEnv local'
     result <- action
     putEnv scope
     pure result
@@ -114,6 +119,12 @@ withTerms forms action = do
     bindAtom env name = do
         value <- apply atom [String name]
         pure (Env.defineVar name value env)
+
+    -- A quoted Glue atom definition is also usable as a logical term.
+    bindSymbol env name = case Env.lookupVar name env of
+        Right (Symbol value) ->
+            pure $ Env.defineVar name (wrap (TermValue (ValueRef value))) env
+        _ -> pure env
 
     names (Object fields) = foldMap names fields
     names (Symbol "|") = Set.empty

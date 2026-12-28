@@ -8,4 +8,4 @@ import Logic.Glue.Lib.TypedKanren (typedKanren)
 main :: IO ()
 main = do
     putStrLn "typedKanren backend, relations defined in Glue:"
-    runGlueFile "einstein-kanren.glue" [relational, typedKanren, builtin]
+    runGlueFile "einstein.glue" [relational, typedKanren, builtin]

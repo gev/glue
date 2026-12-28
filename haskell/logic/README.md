@@ -1,13 +1,7 @@
 # Logic
 
-This package compares three search engines using Glue programs that define
-the relations themselves:
-
-- einstein-prolog.glue builds a reusable Horn-clause program and asks two
-  Prolog-style queries.
-- einstein-kanren.glue defines the finite-domain relations in Glue. The same
-  source is run once with the package's small Kanren kernel and once with the
-  external typedKanren package.
+This package runs the same [Einstein puzzle](einstein.glue) with Prolog,
+Kanren, and typedKanren. The relations and queries are defined in Glue.
 
 ## Kanren syntax in Glue
 
@@ -127,7 +121,7 @@ The goal-first form also works. For example,
 
 ### Following a clue through the Einstein example
 
-In [einstein-kanren.glue](einstein-kanren.glue), `?red` is the position of
+In [einstein.glue](einstein.glue), `?red` is the position of
 the red house and `red` is its color. The clue `(equal ?brit ?red)` puts the
 Brit and the red house at the same position. Each category uses the same street:
 
@@ -140,21 +134,18 @@ There are 120 possible orders before the clues narrow the search. Use
 `all_different` alone when you only need distinct values and do not need to
 use every position.
 
-Define `solution` before the lookup functions so that they capture its
-position variables. The first query declares `?houses` in `solve`. Each
-`house_at` call supplies the values for one row of `?houses`.
-The second asks for two nationalities directly.
+The shared example defines `solution` as a rule over a list of house rows.
+The first query projects `?houses`. The second selects two nationalities
+from the same solution.
 
 ```lisp
 (solve (?water_drinker ?zebra_owner)
-    solution
-    (owner_at ?water ?water_drinker)
-    (owner_at ?zebra ?zebra_owner))
+    (solution ?houses)
+    (member (_ ?water_drinker water _ _) ?houses)
+    (member (_ ?zebra_owner _ _ zebra) ?houses))
 ```
 
 The answer is `(:water_drinker norwegian :zebra_owner german)`.
-Here `?water` denotes a position shared with `solution`. The query returns
-the nationality at that position under the key `:water_drinker`.
 
 ## Prolog syntax in Glue
 
@@ -180,21 +171,19 @@ elements can produce duplicate answers.
 
 Named variables are shared by name within a clause or query. The solver
 freshens clause variables on each invocation. `solve` projects named variables directly, as in
-`(solve db (?x) (color ?x))`. These forms read their arguments as syntax and
+`(solve (?x) (color ?x))`. These forms read their arguments as syntax and
 do not resolve them in the Glue environment. The public Prolog forms are
-`rule`, `program`, `equal`, `member`, `permute`, and `solve`.
+`rule`, `equal`, `member`, `permute`, and `solve`.
 Use `(rule name ((arguments...) goals...) ...)`. Each clause has its own
 variables. Clauses are alternatives in declaration order. Goals in one clause
 must all succeed. A clause with only an argument list is a fact.
-A new definition replaces the local binding like `def`. Previously assembled
-programs retain their original definitions. Calls match by name and arity.
+A new definition replaces the local binding like `def`. Calls match by name and arity.
 
 ```lisp
 (rule left_of
     ((?a ?b (?a ?b | _)))
     ((?a ?b (_ | ?tail))
         (left_of ?a ?b ?tail)))
-(def db (program left_of))
 ```
 
 Pass relation names and goals directly in order. Write `?name`, `_`, atoms,
@@ -206,8 +195,7 @@ From the Glue repository root:
 
     cabal run logic
 
-The executable runs the Prolog Glue program and then runs the shared Kanren
-Glue program with each of its two backends. The library itself
+The executable runs `einstein.glue` with all three backends. The library itself
 does not depend on Glue's parser or on a Prolog syntax parser; Glue is only the
 host language used by these integration examples.
 

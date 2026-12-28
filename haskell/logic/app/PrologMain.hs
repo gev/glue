@@ -5,4 +5,4 @@ import Logic.Glue.Lib.Prolog (prolog)
 import GlueRunner (runGlueFile)
 
 main :: IO ()
-main = runGlueFile "einstein-prolog.glue" [prolog, builtin]
+main = runGlueFile "einstein.glue" [prolog, builtin]
