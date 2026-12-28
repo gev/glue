@@ -51,8 +51,11 @@ library
     Logic.Glue.Lib.Relational.All
     Logic.Glue.Lib.Relational.Any
     Logic.Glue.Lib.Relational.Atom
+    Logic.Glue.Lib.Relational.Delay
     Logic.Glue.Lib.Relational.Different
     Logic.Glue.Lib.Relational.Equal
+    Logic.Glue.Lib.Relational.Permute
+    Logic.Glue.Lib.Relational.Rule
     Logic.Glue.Lib.Relational.Syntax
     Logic.Glue.Lib.Relational.Types
     Logic.Glue.Lib.Relational.Var

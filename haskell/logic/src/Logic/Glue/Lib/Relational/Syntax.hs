@@ -1,5 +1,5 @@
 -- | Scope term shorthand, then let Glue evaluate ordinary functions and goals.
-module Logic.Glue.Lib.Relational.Syntax (withTerms, solveWith, termSyntax) where
+module Logic.Glue.Lib.Relational.Syntax (withTerms, solveWith, readTerm, binaryGoal, evalGoal) where
 
 import Control.Monad (foldM)
 import Data.Set qualified as Set
@@ -9,8 +9,19 @@ import Glue.Env qualified as Env
 import Glue.Eval (Eval, apply, eval, getEnv, putEnv)
 import Glue.IR (IR (..))
 import Logic.Glue.Lib.Relational.Atom (atom)
-import Logic.Glue.Lib.Relational.Types (GlueIR)
+import Logic.Glue.Lib.Relational.Types (GlueIR, RelValue (..), bad, expectTerm, wrap)
+import Logic.Relational.Goal (GoalExpr)
+import Logic.Relational.Term (TermRef (..))
 import Logic.Glue.Lib.Relational.Var (var)
+
+-- Glue treats (name) as a reference. In goal position a zero-argument
+-- special form can also build a goal, e.g. the empty conjunction.
+evalGoal :: GlueIR -> Eval GlueIR
+evalGoal form = do
+    value <- eval form
+    case (form, value) of
+        (List [Symbol _], Special build) -> build []
+        _ -> pure value
 
 -- Keep Glue's original goal-first solve, including partial application.
 -- Projection-first queries use the same solver with an implicit all.
@@ -42,18 +53,40 @@ solveWith solve = Special $ \case
     project (List xs) = List <$> mapM project xs
     project value = eval value
 
--- A row starting with a logic variable is data, even in call position.
--- Preserve ordinary Glue calls and the explicit (# ...) list constructor.
-termSyntax :: GlueIR -> GlueIR
-termSyntax (List xs@(Symbol name : _)) | isVariable name =
-    List (Symbol "#" : map termSyntax xs)
-termSyntax (List xs@(List{} : _)) | any startsWithVariable xs =
-    List (Symbol "#" : map termSyntax xs)
+-- Parse patterns in a full call. Preserve partial application for existing
+-- Glue functions that pass already evaluated terms to a goal constructor.
+binaryGoal :: Text -> (TermRef -> TermRef -> GoalExpr) -> GlueIR
+binaryGoal name build = Special $ \args -> withTerms args $ case args of
+    [left, right] -> do
+        a <- readTerm ("left side of " <> name) left
+        b <- readTerm ("right side of " <> name) right
+        pure (goal a b)
+    _ -> apply curried args
   where
-    startsWithVariable (List (Symbol name : _)) = isVariable name
+    goal a b = wrap (GoalValue (build a b))
+    curried = NativeFunc $ \a -> pure $ NativeFunc $ \b ->
+        goal <$> expectTerm name a <*> expectTerm name b
+
+-- Decode list patterns before Glue treats the first element as a function.
+-- Ordinary calls, including the explicit (# ...) constructor, still evaluate.
+readTerm :: Text -> GlueIR -> Eval TermRef
+readTerm label expr@(List items)
+    | (heads, Symbol "|" : rest) <- break isBar items = case (heads, rest) of
+        (_ : _, [tailExpr]) -> do
+            prefix <- mapM (readTerm label) heads
+            suffix <- readTerm label tailExpr
+            pure (foldr ConsRef suffix prefix)
+        _ -> bad ["one or more heads and a single tail after |"] expr
+    | startsWithVariable expr = ListRef <$> mapM (readTerm label) items
+  where
+    startsWithVariable (List (Symbol name : _)) = isVariable name || name == "_"
     startsWithVariable (List (first : _)) = startsWithVariable first
     startsWithVariable _ = False
-termSyntax expr = expr
+readTerm label expr = eval expr >>= expectTerm label
+
+isBar :: GlueIR -> Bool
+isBar (Symbol "|") = True
+isBar _ = False
 
 isVariable :: Text -> Bool
 isVariable name = T.isPrefixOf "?" name && T.length name > 1
@@ -83,10 +116,12 @@ withTerms forms action = do
         pure (Env.defineVar name value env)
 
     names (Object fields) = foldMap names fields
+    names (Symbol "|") = Set.empty
     names (Symbol name) = Set.singleton name
     names (List (Symbol "quote" : _)) = Set.empty
     names (List (Symbol "solve" : _)) = Set.empty
     names (List (Symbol "def" : _)) = Set.empty
+    names (List xs) | any isBar xs = foldMap names xs
     names (List (Symbol op : args)) | not (isVariable op) = Set.unions (map names args)
     names (List xs) = Set.unions (map names xs)
     names _ = Set.empty

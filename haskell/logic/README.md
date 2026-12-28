@@ -17,24 +17,75 @@ reuse it in several queries. Both engines evaluate the same Glue source.
 
 ```lisp
 (do
-    (def (left_of ?a ?b)
-        (any (all (equal ?a first) (equal ?b second))
-             (all (equal ?a second) (equal ?b third))))
+    (def street '(first second third))
 
-    (def (next_to ?a ?b)
-        (any (left_of ?a ?b) (left_of ?b ?a)))
+    (rule left_of
+        ((?left ?right (?left ?right | _)))
+        ((?left ?right (_ | ?tail))
+            (left_of ?left ?right ?tail)))
 
-    (def clue (equal ?middle second))
+    (rule next_to
+        ((?a ?b ?xs) (left_of ?a ?b ?xs))
+        ((?a ?b ?xs) (left_of ?b ?a ?xs)))
+
     (solve (?where)
-        clue
-        (next_to first ?middle)
-        (next_to ?middle ?where)
+        (next_to second ?where street)
         (different ?where first)))
 ```
 
-This returns `(:where third)`. The two calls to `next_to` share `?middle`.
-Within `all`, `any`, `equal`, `different`, and projection-first queries, an
-unbound `?name` creates a logic variable and an unbound term such as `first`
+This returns `(:where third)`. The first clause of `left_of` matches the first two
+positions. The second skips one position and tries the tail. On this street,
+`second` has two neighbors. `different` excludes `first`.
+
+### Grouped clauses
+
+Write `(rule name ((arguments...) goals...) ...)` and call the relation
+directly in `solve`. Each clause is an alternative (`any`). The argument
+patterns must match and every goal in the clause must hold (`all`). A clause
+with only its argument list is a fact.
+
+Each clause has independent `?variables`. Repeated names within a clause
+refer to the same term and every `_` is independent. A bare name in a rule
+pattern denotes an atom. The pattern `(?left ?right | _)` matches two
+consecutive elements at the front of a list, ignoring the rest.
+
+Calls to named relations in a rule body are delayed automatically. You can
+define mutually recursive relations before running a query. Put the
+shortening step before recursion to terminate on finite lists. Ordinary
+`def` functions still compose goals with `all` and `any` and can call rules.
+Both backends use the same search and unification primitives as before.
+
+### Lists and recursive goals
+
+- `permute` relates two lists with the same elements in any order.
+  `(solve (?c) (permute (red green blue) (blue ?c red)))` returns
+  `(:c green)`. Either side can supply the complete list. You can pass
+  a Glue list such as `street`, a literal list, or a list introduced by a
+  preceding `equal`. If neither side has a known end, the goal gives no
+  answers. Repeated elements can give duplicate answers. Both Kanren engines
+  and Prolog use Haskell's `Data.List.permutations`.
+- `all_different` takes its arguments directly. For example,
+  `(all_different ?a ?b ?c)` imposes `different` on each of the three
+  pairs. Later bindings must satisfy every pair. Zero or one argument
+  succeeds automatically. With two arguments it behaves like `different`.
+  To compare two lists as whole terms, pass both lists as arguments.
+- `(member ?x street)` is a shared Haskell goal in both Kanren bindings.
+  It produces one answer per matching occurrence. For a known list the
+  engines try each element directly. For a logic variable, constrain its list
+  to a finite length before enumerating all answers.
+- `(equal (?head | ?tail) xs)` splits a nonempty list. On `'(a b c)`,
+  `?head` is `a` and `?tail` is `(b c)`. The same goal builds the list
+  when the head and tail are known. `(left right | ?rest)` matches two
+  consecutive values at the start of the list.
+- `delay` suspends a named relation call until search reaches it. Each
+  invocation receives its own local variables. Put the list match before
+  the recursive call so an empty street ends the search.
+
+The Einstein example defines the street order once. Membership, immediate
+left and adjacency work on any finite street. The five-way distinctness
+constraint and the five requested rows still reflect this puzzle's size.
+
+Within goals and projection-first queries, an unbound `?name` creates a logic variable and an unbound term such as `first`
 creates an atom. Existing Glue bindings and function parameters take precedence.
 
 Named variables belong to the current Glue scope. Functions capture variables
@@ -78,8 +129,16 @@ The goal-first form also works. For example,
 
 In [einstein-kanren.glue](einstein-kanren.glue), `?red` is the position of
 the red house and `red` is its color. The clue `(equal ?brit ?red)` puts the
-Brit and the red house at the same position. Each call to `positions` gives
-five attributes five different house positions.
+Brit and the red house at the same position. Each category uses the same street:
+
+```lisp
+(permute street (?red ?green ?white ?yellow ?blue))
+```
+
+The color variables receive the five street positions exactly once each.
+There are 120 possible orders before the clues narrow the search. Use
+`all_different` alone when you only need distinct values and do not need to
+use every position.
 
 Define `solution` before the lookup functions so that they capture its
 position variables. The first query declares `?houses` in `solve`. Each

@@ -1,122 +1,112 @@
 (do
-    (def (in_a_house value)
-        (any (equal value first) (equal value second) (equal value third)
-            (equal value fourth) (equal value fifth)))
+    (def street '(first second third fourth fifth))
 
-    (def (all_different5 a b c d e)
-        (all (different a b) (different a c) (different a d) (different a e)
-            (different b c) (different b d) (different b e)
-            (different c d) (different c e) (different d e)))
+    (rule left_of
+        ((?left ?right (?left ?right | _)))
+        ((?left ?right (_ | ?tail))
+            (left_of ?left ?right ?tail)))
 
-    ; left_of is immediate adjacency; next_to allows either order.
-    (def (left_of left right)
-        (any
-            (all (equal left first) (equal right second))
-            (all (equal left second) (equal right third))
-            (all (equal left third) (equal right fourth))
-            (all (equal left fourth) (equal right fifth))))
-
-    (def (next_to a b)
-        (any (left_of a b) (left_of b a)))
-
-    (def (positions a b c d e)
-        (all (in_a_house a) (in_a_house b) (in_a_house c) (in_a_house d) (in_a_house e)
-            (all_different5 a b c d e)))
+    (rule next_to
+        ((?a ?b ?xs) (left_of ?a ?b ?xs))
+        ((?a ?b ?xs) (left_of ?b ?a ?xs)))
 
     (def solution
         (all
-            (positions ?red ?green ?white ?yellow ?blue)
-            (positions ?brit ?swede ?dane ?norwegian ?german)
+            (permute street (?red ?green ?white ?yellow ?blue))
+            (permute street (?brit ?swede ?dane ?norwegian ?german))
             (equal ?brit ?red)
             (equal ?norwegian first)
-            (next_to ?norwegian ?blue)
-            (left_of ?green ?white)
+            (next_to ?norwegian ?blue street)
+            (left_of ?green ?white street)
 
-            (positions ?tea ?coffee ?milk ?beer ?water)
+            (permute street (?tea ?coffee ?milk ?beer ?water))
             (equal ?green ?coffee)
             (equal ?dane ?tea)
             (equal ?milk third)
 
-            (positions ?pall_mall ?dunhill ?blends ?blue_master ?prince)
+            (permute street (?pall_mall ?dunhill ?blends ?blue_master ?prince))
             (equal ?yellow ?dunhill)
             (equal ?beer ?blue_master)
             (equal ?german ?prince)
 
-            (positions ?birds ?cats ?horses ?dogs ?zebra)
+            (permute street (?birds ?cats ?horses ?dogs ?zebra))
             (equal ?pall_mall ?birds)
             (equal ?swede ?dogs)
-            (next_to ?blends ?cats)
-            (next_to ?horses ?dunhill)
-            (next_to ?water ?blends)))
+            (next_to ?blends ?cats street)
+            (next_to ?horses ?dunhill street)
+            (next_to ?water ?blends street)))
 
     ; ?red is the position of the red house. red is its color.
-    (def (matches position value location label)
-        (all (equal position location) (equal value label)))
+    (rule color_at
+        ((?position red ?position _ _ _ _))
+        ((?position green _ ?position _ _ _))
+        ((?position white _ _ ?position _ _))
+        ((?position yellow _ _ _ ?position _))
+        ((?position blue _ _ _ _ ?position)))
 
-    (def (color_at position value)
-        (any
-            (matches position value ?red red)
-            (matches position value ?green green)
-            (matches position value ?white white)
-            (matches position value ?yellow yellow)
-            (matches position value ?blue blue)))
+    (rule owner_at
+        ((?position brit ?position _ _ _ _))
+        ((?position swede _ ?position _ _ _))
+        ((?position dane _ _ ?position _ _))
+        ((?position norwegian _ _ _ ?position _))
+        ((?position german _ _ _ _ ?position)))
 
-    (def (owner_at position value)
-        (any
-            (matches position value ?brit brit)
-            (matches position value ?swede swede)
-            (matches position value ?dane dane)
-            (matches position value ?norwegian norwegian)
-            (matches position value ?german german)))
+    (rule drink_at
+        ((?position tea ?position _ _ _ _))
+        ((?position coffee _ ?position _ _ _))
+        ((?position milk _ _ ?position _ _))
+        ((?position beer _ _ _ ?position _))
+        ((?position water _ _ _ _ ?position)))
 
-    (def (drink_at position value)
-        (any
-            (matches position value ?tea tea)
-            (matches position value ?coffee coffee)
-            (matches position value ?milk milk)
-            (matches position value ?beer beer)
-            (matches position value ?water water)))
+    (rule smoke_at
+        ((?position pall_mall ?position _ _ _ _))
+        ((?position dunhill _ ?position _ _ _))
+        ((?position blends _ _ ?position _ _))
+        ((?position blue_master _ _ _ ?position _))
+        ((?position prince _ _ _ _ ?position)))
 
-    (def (smoke_at position value)
-        (any
-            (matches position value ?pall_mall pall_mall)
-            (matches position value ?dunhill dunhill)
-            (matches position value ?blends blends)
-            (matches position value ?blue_master blue_master)
-            (matches position value ?prince prince)))
+    (rule pet_at
+        ((?position birds ?position _ _ _ _))
+        ((?position cats _ ?position _ _ _))
+        ((?position horses _ _ ?position _ _))
+        ((?position dogs _ _ _ ?position _))
+        ((?position zebra _ _ _ _ ?position)))
 
-    (def (pet_at position value)
-        (any
-            (matches position value ?birds birds)
-            (matches position value ?cats cats)
-            (matches position value ?horses horses)
-            (matches position value ?dogs dogs)
-            (matches position value ?zebra zebra)))
-
-    (def (house_at house_position color nationality drink smoke pet)
-        (all
-            (color_at house_position color)
-            (owner_at house_position nationality)
-            (drink_at house_position drink)
-            (smoke_at house_position smoke)
-            (pet_at house_position pet)))
+    (rule house_at
+        ((?position ?color ?nationality ?drink ?smoke ?pet
+            ((?red ?green ?white ?yellow ?blue)
+             (?brit ?swede ?dane ?norwegian ?german)
+             (?tea ?coffee ?milk ?beer ?water)
+             (?pall_mall ?dunhill ?blends ?blue_master ?prince)
+             (?birds ?cats ?horses ?dogs ?zebra)))
+            (color_at ?position ?color ?red ?green ?white ?yellow ?blue)
+            (owner_at ?position ?nationality ?brit ?swede ?dane ?norwegian ?german)
+            (drink_at ?position ?drink ?tea ?coffee ?milk ?beer ?water)
+            (smoke_at ?position ?smoke ?pall_mall ?dunhill ?blends ?blue_master ?prince)
+            (pet_at ?position ?pet ?birds ?cats ?horses ?dogs ?zebra)))
 
     (
         (solve (?houses)
+            solution
+            (equal ?positions
+                ((?red ?green ?white ?yellow ?blue)
+                 (?brit ?swede ?dane ?norwegian ?german)
+                 (?tea ?coffee ?milk ?beer ?water)
+                 (?pall_mall ?dunhill ?blends ?blue_master ?prince)
+                 (?birds ?cats ?horses ?dogs ?zebra)))
             (equal ?houses
                 ((?c1 ?n1 ?d1 ?s1 ?p1)
-                 (?c2 ?n2 ?d2 ?s2 ?p2)
-                 (?c3 ?n3 ?d3 ?s3 ?p3)
-                 (?c4 ?n4 ?d4 ?s4 ?p4)
-                 (?c5 ?n5 ?d5 ?s5 ?p5)))
-            solution
-            (house_at first ?c1 ?n1 ?d1 ?s1 ?p1)
-            (house_at second ?c2 ?n2 ?d2 ?s2 ?p2)
-            (house_at third ?c3 ?n3 ?d3 ?s3 ?p3)
-            (house_at fourth ?c4 ?n4 ?d4 ?s4 ?p4)
-            (house_at fifth ?c5 ?n5 ?d5 ?s5 ?p5))
+                    (?c2 ?n2 ?d2 ?s2 ?p2)
+                    (?c3 ?n3 ?d3 ?s3 ?p3)
+                    (?c4 ?n4 ?d4 ?s4 ?p4)
+                    (?c5 ?n5 ?d5 ?s5 ?p5)))
+            (house_at first ?c1 ?n1 ?d1 ?s1 ?p1 ?positions)
+            (house_at second ?c2 ?n2 ?d2 ?s2 ?p2 ?positions)
+            (house_at third ?c3 ?n3 ?d3 ?s3 ?p3 ?positions)
+            (house_at fourth ?c4 ?n4 ?d4 ?s4 ?p4 ?positions)
+            (house_at fifth ?c5 ?n5 ?d5 ?s5 ?p5 ?positions))
 
         (solve (?water_drinker ?zebra_owner)
             solution
-            (owner_at ?water ?water_drinker)
-            (owner_at ?zebra ?zebra_owner))))
+            (owner_at ?water ?water_drinker ?brit ?swede ?dane ?norwegian ?german)
+            (owner_at ?zebra ?zebra_owner ?brit ?swede ?dane ?norwegian ?german))))

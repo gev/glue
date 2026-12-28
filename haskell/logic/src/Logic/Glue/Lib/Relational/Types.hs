@@ -15,6 +15,7 @@ module Logic.Glue.Lib.Relational.Types
     , expectTerms
     , expectGoals
     , expectProjection
+    , prepend
     , projectAnswer
     , formatAnswers
     , bad
@@ -43,7 +44,10 @@ expectValue label = \case
     got -> bad [label <> " created by relational bindings"] got
 
 expectTerm :: Text -> GlueIR -> Eval TermRef
-expectTerm label (List items) = ListRef <$> mapM (expectTerm label) items
+expectTerm label (List items) = ListRef <$> mapM element items
+  where
+    element (Symbol name) = pure (ValueRef name)
+    element value = expectTerm label value
 expectTerm label value = expectValue label value >>= \case
     TermValue term -> pure term
     _ -> bad [label <> " must be a relational term"] value
@@ -84,13 +88,18 @@ expectProjection label = \case
             variable@(VariableRef _ _) -> pure (ProjectionTerm variable)
             _ -> bad [label <> " containing only logic variables"] value
 
--- Rebuild the requested shape from the backend's reified variable bindings.
+-- Preserve the tail when displaying a pair with an open end.
+prepend :: GlueIR -> GlueIR -> GlueIR
+prepend x (List xs) = List (x : xs)
+prepend x tailValue = List [x, Symbol "|", tailValue]
+
 projectAnswer :: (Int -> GlueIR) -> Projection -> GlueIR
 projectAnswer lookupVariable = go
   where
     go (ProjectionTerm (VariableRef unique _)) = lookupVariable unique
     go (ProjectionTerm (ValueRef value)) = Symbol value
     go (ProjectionTerm (ListRef terms)) = List (map (go . ProjectionTerm) terms)
+    go (ProjectionTerm (ConsRef x xs)) = prepend (go (ProjectionTerm x)) (go (ProjectionTerm xs))
     go (ProjectionList items) = List (map go items)
     go (ProjectionObject fields) = Object (fmap go fields)
 

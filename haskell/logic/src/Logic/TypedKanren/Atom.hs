@@ -15,10 +15,10 @@ newtype LogicAtom = LogicAtom Text
 
 instance Logical LogicAtom
 
-data Datum = Atom LogicAtom | Items [Datum]
+data Datum = Atom LogicAtom | Empty | Pair Datum Datum
     deriving stock (Eq, Show, Generic)
 
-data LogicDatum = AtomTerm (Term LogicAtom) | ItemsTerm (Term [Datum])
+data LogicDatum = AtomTerm (Term LogicAtom) | EmptyTerm | PairTerm (Term Datum) (Term Datum)
     deriving stock (Generic)
 
 instance Logical Datum where

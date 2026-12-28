@@ -1,16 +1,17 @@
-module Logic.Glue.Lib.Relational.Different (different) where
+module Logic.Glue.Lib.Relational.Different (allDifferent, different) where
 
-import Glue.Eval (apply)
+import Data.List (tails)
 import Glue.IR (IR (..))
-import Logic.Glue.Lib.Relational.Syntax (termSyntax, withTerms)
-import Logic.Glue.Lib.Relational.Types (GlueIR, RelValue (..), expectTerm, wrap)
+import Logic.Glue.Lib.Relational.Syntax (binaryGoal, readTerm, withTerms)
+import Logic.Glue.Lib.Relational.Types (GlueIR, RelValue (..), wrap)
 import Logic.Relational.Goal (GoalExpr (..))
 
 different :: GlueIR
-different = Special $ \args -> withTerms args (apply legacy (map termSyntax args))
+different = binaryGoal "different" DifferentExpr
 
-legacy :: GlueIR
-legacy = NativeFunc $ \left -> pure $ NativeFunc $ \right -> do
-    leftTerm <- expectTerm "left side of different" left
-    rightTerm <- expectTerm "right side of different" right
-    pure $ wrap $ GoalValue (DifferentExpr leftTerm rightTerm)
+-- Evaluate each argument once, then constrain each unordered pair.
+allDifferent :: GlueIR
+allDifferent = Special $ \args -> withTerms args do
+    terms <- mapM (readTerm "all_different") args
+    let pairs = [DifferentExpr x y | x : rest <- tails terms, y <- rest]
+    pure $ wrap $ GoalValue (ConjunctionExpr pairs)

@@ -11,4 +11,5 @@ data TermRef
     = VariableRef Int Text
     | ValueRef Text
     | ListRef [TermRef]
+    | ConsRef TermRef TermRef
     deriving stock (Eq, Ord, Show)
