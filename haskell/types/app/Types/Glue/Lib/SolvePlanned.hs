@@ -2,7 +2,7 @@ module Types.Glue.Lib.SolvePlanned (solvePlanned) where
 
 import Glue.IR (IR (Special))
 import Types.Glue.Lib.Search (Mode (Planned), prepare, runSearch)
-import Types.Glue.Lib.Types.Schema (Expr)
+import Glue.Lib.Types.Value (Expr)
 import Types.Search.Query (Engine)
 
 solvePlanned :: Engine -> Expr
