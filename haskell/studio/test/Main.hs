@@ -5,9 +5,10 @@ module Main (main) where
 import Control.Monad (unless)
 import Data.Text (Text)
 import Data.Text qualified as T
+import Glue.Eval (Eval)
 import Glue.IR (IR (Integer, List, String, Symbol), objectLookup)
-import Lighting (runLighting)
-import Report (renderReport)
+import Lighting (runLighting, runConnections, runQuery)
+import Report (renderReport, renderQuery)
 import System.Exit (exitFailure)
 
 -- | Require at least one renderer fixture, exercise every row and then evaluate the domain tests
@@ -21,6 +22,25 @@ main = do
     case cases of
         List rows@(_ : _) -> mapM_ checkReport rows
         _ -> fail "Expected nonempty report cases"
+    -- Filtering the table by run must preserve the original core order and
+    -- endpoints. Check the command entry and the renderer together.
+    List links <- runConnections
+    List cores <- runQuery "wire" "C1"
+    unless (cores == take 3 links && length cores == 3) (fail "Unexpected cable rows")
+    List paths <- runQuery "trace" "W1"
+    unless ("L1" `T.isInfixOf` renderQuery "trace" paths) (fail "Missing load on jumper trace")
+    List matches <- runQuery "load" "L1"
+    unless (renderQuery "load" matches == "Группа L1 · реле A1.1 · автомат QF1\n")
+        (fail "Unexpected branch summary")
+    -- Each example must display the result of the corresponding live lookup.
+    entry <- runLighting "main.glue"
+    Just (List questions) <- pure (objectLookup "questions" entry)
+    Just (ok, output) <- pure (renderReport entry)
+    unless (ok && length questions == 6 && renderQuery "wire" links `T.isInfixOf` output)
+        (fail "Incomplete default report")
+    let examples = drop 1 (T.splitOn "\n\n" (snd (T.breakOn "Вопросы и ответы" output)))
+    unless (length examples == length questions) (fail "Expected one answer per question")
+    mapM_ checkAnswer (zip examples questions)
     -- The regression module imports the project explicitly. Its exported list contains only
     -- failed comparisons.
     result <- runLighting "tests/lighting/tests.glue"
@@ -28,6 +48,18 @@ main = do
         List [] -> putStrLn "OK"
         List failures -> mapM_ print failures >> exitFailure
         _ -> fail ("Expected a list of test failures, got " ++ show result)
+
+-- | A change to a project tag must affect the question and its computed answer together.
+checkAnswer :: (Text, IR Eval) -> IO ()
+checkAnswer (example, item) = do
+    Just (Symbol command) <- pure (objectLookup "command" item)
+    Just (String tag) <- pure (objectLookup "tag" item)
+    List expected <- runQuery command tag
+    Just (List actual) <- pure (objectLookup "answers" item)
+    case T.lines example of
+        prompt : answer : _ | tag `T.isInfixOf` prompt, "?" `T.isSuffixOf` prompt,
+            actual == expected, not (T.null (T.strip answer)) -> pure ()
+        _ -> fail ("Incorrect question or answer for " ++ T.unpack tag)
 
 -- | Build the expected complete output from the original synthetic branch and marking policy. The
 -- valid case must show the correct conductor associations, sleeve strings and ordered terminal

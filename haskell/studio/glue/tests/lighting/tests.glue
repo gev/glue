@@ -20,6 +20,8 @@
     (import lighting.rules)
     (import lighting.marking)
     (import lighting.project)
+    (import lighting.queries)
+    (import wiring.trace)
 
     ; Regression suite for the lighting model. Each assertion describes the complete result of
     ; one input change, including the subject, rule, detail and order of all findings.
@@ -266,12 +268,78 @@
         (report (# branch) connections (Marking :mode sequential :first 0))
     )
 
+    ; Compare direction-independent traversal with a missing phase core.
+    (def reversed_run
+        (head (trace_wire branches (each reverse_link connections) jumper.id))
+    )
+
+    (def broken_run
+        (head (trace_wire branches (drop 1 connections) jumper.id))
+    )
+
+
     ; Collect all failing cases into a flat list. An empty list is the success value consumed by
     ; the Cabal test runner. Each scenario below names a deliberate change to the input and
     ; states its full expected outcome.
     (def main
         (flatten
             (#
+                ; Shared equipment must return both complete assignments in project order.
+                (expect "relay groups"
+                    (by_relay (# branch second) relay.id)
+                    (# branch second)
+                )
+                (expect "shared breaker groups"
+                    (by_breaker (# branch second) breaker.id)
+                    (# branch second)
+                )
+                (expect "load allocation"
+                    (by_load (# branch second) second.load.id)
+                    (# second)
+                )
+                (expect "unknown wire" (on_wire connections "unknown") (range 0))
+                ; A contact joins just its own pair. The phase reaches the breaker while
+                ; neutral and earth end at the recorded bus taps.
+                (expect "independent cable cores"
+                    (each
+                        (lambda (item)
+                            (length item.routes)
+                        )
+                        (trace_wire branches connections cable.id)
+                    )
+                    (# 2 0 0)
+                )
+                (expect "reversed jumper reaches the load"
+                    (each
+                        (lambda (row)
+                            row.pin.port.device
+                        )
+                        reversed_run.routes
+                    )
+                    (# relay.id living_room.id)
+                )
+                ; Omitting the phase core leaves the relay contact reachable but isolates the load.
+                (expect "open route"
+                    (length broken_run.routes)
+                    1
+                )
+                ; Closing a triangle must terminate and retain the one-edge path to each neighbor.
+                (expect "cycle and shortest paths"
+                    (each
+                        (lambda (row)
+                            (length row.path)
+                        )
+                        (trace
+                            (#
+                                (:a 'a :b 'b)
+                                (:a 'b :b 'c)
+                                (:a 'c :b 'a)
+                            )
+                            (# 'a)
+                        )
+                    )
+                    (# 0 1 1)
+                )
                 ; The same device protects both lines. Its absent rating must appear once even
                 ; though both lines visit the breaker.
                 (expect "one rating per shared breaker"

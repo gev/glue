@@ -1,0 +1,82 @@
+(module wiring.trace
+    (export
+        on_wire
+        trace
+    )
+
+    (import common.records)
+
+    ; Return every observed core, including duplicate rows in a faulty drawing.
+    (def (on_wire links id)
+        (select
+            (lambda (item)
+                (eq item.conductor id)
+            )
+            links
+        )
+    )
+
+    ; Compare the complete terminal, including the port kind and channel index.
+    ; Each edge can be followed in either direction.
+    (def (adjacent edges pin)
+        (select
+            (lambda (edge)
+                (or (eq edge.a pin) (eq edge.b pin))
+            )
+            edges
+        )
+    )
+
+    ; The queue also serves as the visited set. The first path to a terminal
+    ; wins, so breadth-first expansion yields a shortest path in edge count.
+    ; Starting at both ends of a core explores both sides independently.
+    (def (trace edges starts)
+        (def (extend node visited)
+            (def outgoing (adjacent edges node.pin))
+            (def (visit self i seen)
+                (if (eq i (length outgoing))
+                    seen
+                    (do
+                        (def edge (head (drop i outgoing)))
+                        (def target
+                            (if (eq edge.a node.pin)
+                                edge.b
+                                edge.a)
+                        )
+                        (def found
+                            (select
+                                (lambda (row)
+                                    (eq row.pin target)
+                                )
+                                seen
+                            )
+                        )
+                        (def step (:edge edge :target target))
+                        (def next (:pin target :path (append node.path step)))
+                        (self self (+ i 1)
+                            (if (eq (length found) 0)
+                                (append seen next)
+                                seen))
+                    ))
+            )
+            (visit visit 0 visited)
+        )
+        (def (walk self i seen)
+            (if (eq i (length seen))
+                seen
+                (do
+                    (def node (head (drop i seen)))
+                    (self self (+ i 1) (extend node seen))
+                ))
+        )
+        (def roots
+            (each
+                (lambda (pin)
+                    (:pin pin :path (range 0))
+                )
+                starts
+            )
+        )
+        (walk walk 0 roots)
+    )
+)

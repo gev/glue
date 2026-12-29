@@ -12,9 +12,11 @@ cabal test studio:test:lighting-validation
 ```
 
 [The entry module](main.md) passes a list of branches, the observed links and
-a marking policy to `report`. The example has no violations. The catalog lacks
+a marking policy to `report`. The default output includes the full connection table and six answered queries. The example has no violations. The catalog lacks
 the selected breaker's breaking capacity. Studio lists that gap separately
 and still produces labels for the cable and jumper.
+
+See [project queries](query.md) for assignment lookups and terminal traversal.
 
 ## Follow one connection
 

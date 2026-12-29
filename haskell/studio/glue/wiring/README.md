@@ -10,6 +10,7 @@ jumper contributes a single row.
 | [wiring.catalog](catalog.md) | Product families, sizes and reference ranges |
 | [wiring.connections](connections.md) | Terminal constructors, link matching and endpoint comparison |
 | [wiring.rules](rules.md) | Wire specification, core count and cable installation policy |
+| [wiring.trace](trace.md) | Core lookup and shortest paths between terminals |
 
 ## Locating a core
 

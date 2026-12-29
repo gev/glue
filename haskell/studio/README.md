@@ -12,8 +12,28 @@ Studio uses the Prolog binding from the logic package and the structural
 type constructors from the types package. The lighting example lives in
 the `glue/lighting` directory.
 
-The default entry point is [main.glue](glue/main.glue). It imports the project
-and the validation rules, then exports the report as `main`.
+The default entry point is [main.glue](glue/main.glue). Run `cabal run studio`
+to see validation findings, the full connection table, released marks and six
+questions with answers computed from the current project. Edit the list of
+queries in [main](glue/main.md) to choose which examples appear.
+
+## Inspect the project
+
+Run `cabal run studio -- connections` to print every submitted row, including
+duplicates and rows from a project with validation findings. The number after
+the slash identifies a core within a run. A jumper uses index 1.
+
+| Command after `cabal run studio --` | Question |
+| --- | --- |
+| `relay A1` | Which loads are assigned to the module and on which channels? |
+| `breaker QF1` | Which lighting groups share this breaker? |
+| `load L1` | Which relay channel and breaker are assigned to the group? |
+| `wire C1` | Where does each core terminate? |
+| `trace W1` | Which further terminals are reachable through possible relay contacts? |
+
+[Project queries](glue/query.md) use the same tables as validation. The first
+three commands read branch assignments. The last two read recorded endpoints.
+Deleting a phase core leaves the load assignment visible and breaks its path.
 
 ## Glue modules
 

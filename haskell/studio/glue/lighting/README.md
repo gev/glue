@@ -26,6 +26,7 @@ against them.
 4. [lighting.connections](connections.md) queries the Prolog relation `route` for the three core roles. Glue resolves the device IDs and port indices and checks the resulting terminal pairs and link ownership.
 5. [lighting.marking](marking.md) verifies project ID conventions and produces two labels per branch.
 6. [lighting.rules](rules.md) composes branch and project checks. Use `validate` for topology findings and `report` for the full result.
+7. [lighting.queries](queries.md) selects assignments and traces recorded cores through relay contacts.
 
 ## Try changing the channel
 

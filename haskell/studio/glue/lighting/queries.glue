@@ -1,0 +1,96 @@
+(module lighting.queries
+    (export
+        by_relay
+        by_breaker
+        by_load
+        topology
+        trace_wire
+    )
+
+    (import common.records)
+    (import wiring.connections)
+    (import wiring.trace)
+
+    ; These three projections return Branch records, not just names. Reusing the
+    ; same relation in either direction keeps the channel and the load together.
+    (def (by_relay branches id)
+        (select
+            (lambda (path)
+                (eq path.channel.module.id id)
+            )
+            branches
+        )
+    )
+
+    (def (by_breaker branches id)
+        (select
+            (lambda (path)
+                (eq path.breaker.id id)
+            )
+            branches
+        )
+    )
+
+    (def (by_load branches id)
+        (select
+            (lambda (path)
+                (eq path.load.id id)
+            )
+            branches
+        )
+    )
+
+    ; An internal contact is a possible passage, never an observed conductor.
+    ; Each pair belongs to just one channel. No power, control or bus bridges
+    ; are inferred from the fact that two terminals share a device.
+    (def (contacts unit)
+        (def pair unit.model.contact)
+        (def (bridge i)
+            (def index (+ i 1))
+            (
+                :relay unit.id
+                :index index
+                :a (pin unit.id pair.kind index pair.first)
+                :b (pin unit.id pair.kind index pair.second)
+            )
+        )
+        (map bridge (range unit.model.channels))
+    )
+
+    ; Use installed module definitions only. The actual links decide which
+    ; loads and breakers can be reached, even if they disagree with the branch.
+    (def (topology branches links)
+        (def (first_module i)
+            (def path (head (drop i branches)))
+            (def unit path.channel.module)
+            (def earlier
+                (select
+                    (lambda (other)
+                        (eq other.channel.module.id unit.id)
+                    )
+                    (take i branches)
+                )
+            )
+            (if (eq (length earlier) 0)
+                (contacts unit)
+                (range 0))
+        )
+        (concat links (flatten (map first_module (range (length branches)))))
+    )
+
+    ; Start a separate search for each recorded core. The first two vertices
+    ; are the endpoints of the selected conductor; retain only onward paths.
+    (def (trace_wire branches links id)
+        (def graph (topology branches links))
+        (def (follow item)
+            (def starts
+                (if (eq item.a item.b)
+                    (# item.a)
+                    (# item.a item.b))
+            )
+            (def reached (trace graph starts))
+            (:link item :routes (drop (length starts) reached))
+        )
+        (each follow (on_wire links id))
+    )
+)

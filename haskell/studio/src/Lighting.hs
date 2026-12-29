@@ -1,11 +1,11 @@
 -- | Host bindings and entry evaluation for Studio. The filesystem layer supplies a registry and
 -- Glue owns the evaluation of each imported module.
-module Lighting (runLighting) where
+module Lighting (runLighting, runQuery, runConnections) where
 
 import Data.Text qualified as T
 import Glue.Eval (Eval, eval, getRuntime, putRuntime, runEvalSimple, throwError)
 import Glue.Eval.Exception (wrongArgumentType)
-import Glue.IR (IR (Integer, NativeFunc, String, Symbol))
+import Glue.IR (IR (Integer, List, NativeFunc, String, Symbol))
 import Glue.Lib.Bool (bool)
 import Glue.Lib.Builtin (builtin)
 import Glue.Lib.List qualified as Lists
@@ -32,7 +32,19 @@ decimal = NativeFunc $ \case
 -- isolated. The returned IR can be a structured report or a list of findings. Loading and
 -- evaluation errors fail the IO action before rendering.
 runLighting :: FilePath -> IO (IR Eval)
-runLighting entry = do
+runLighting entry = runEntry entry (Symbol "main")
+
+-- | Read every submitted row independently of validation and label release.
+runConnections :: IO (IR Eval)
+runConnections = runEntry "lighting/project.glue" (Symbol "connections")
+
+-- | Pass the tag as a literal string, including punctuation and quotes.
+runQuery :: T.Text -> T.Text -> IO (IR Eval)
+runQuery command tag = runEntry "query.glue" (List [Symbol ("query_" <> command), String tag])
+
+-- | Evaluate an expression in the entry module's exported environment.
+runEntry :: FilePath -> IR Eval -> IO (IR Eval)
+runEntry entry expression = do
     -- Cabal exposes the directory containing the module tree, including packaged data files.
     -- Relative imports keep this root even for an external entry.
     root <- getDataDir
@@ -50,10 +62,10 @@ runLighting entry = do
     let run = do
             runtime <- getRuntime
             putRuntime runtime{registry = modules}
-            -- Import exposes the entry exports in the caller frame. Looking up main after that
+            -- Import exposes the entry exports in the caller frame. Evaluating the expression after that
             -- step respects the same visibility rules as any other import.
             _ <- importModule (T.splitOn "." key)
-            eval (Symbol "main")
+            eval expression
     -- The result carries a final runtime as well as a value. The next invocation begins with an
     -- independent cache.
     result <- runEvalSimple run prelude

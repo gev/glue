@@ -9,6 +9,7 @@
         neutral
         earth
         branch
+        branches
         connections
         marking
     )
@@ -127,6 +128,12 @@
             :neutral neutral
             :earth earth
         )
+    )
+
+    ; Both validation and queries must see the same allocations, including
+    ; shared devices and channels assigned to more than one load.
+    (def branches
+        (# branch)
     )
 
     ; The two project tables provide four physical links. The first three rows belong to one

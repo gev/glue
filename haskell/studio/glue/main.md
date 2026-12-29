@@ -2,30 +2,58 @@
 
 [Studio](README.md) / `main`
 
-Studio starts here. The project supplies a branch, a connection schedule and a marking policy. The rules turn those inputs into one value for the CLI.
-
-Pass both branches in the same list to detect a shared channel. Validating each branch in a separate run would miss the conflict.
+Run `cabal run studio` to validate the [project](lighting/project.md), print
+the submitted cores and released marks, and ask six [queries](query.md).
+The [rules](lighting/rules.md) check all branches together so shared devices
+and duplicate channel assignments are visible across the entire project.
 
 ## Module interface
 
-Imports: [`lighting.project`](lighting/project.md), [`lighting.rules`](lighting/rules.md).
+`main.validation` contains the complete report. Its violations determine the
+exit status. Submitted connections remain visible when a violation prevents
+the release of labels.
 
-Exports: `main`.
+`main.questions` preserves the order below. Each call to `ask` stores the
+command, the installed tag and the rows returned by the lookup. The CLI
+formats the question and its answers in Russian. Use the same tag expression
+for any additional example that should follow project renames.
 
 ```lisp
 (module main
-    (export main)
+    (export
+        main
+    )
+
     (import lighting.project)
     (import lighting.rules)
+    (import query)
 
+    (def (ask command lookup tag)
+        (
+            :command command
+            :tag tag
+            :answers (lookup tag)
+        )
+    )
 
-    (def main (report (# branch) connections marking)))
+    (def questions
+        (#
+            (ask 'relay query_relay relay.id)
+            (ask 'breaker query_breaker breaker.id)
+            (ask 'load query_load living_room.id)
+            (ask 'wire query_wire cable.id)
+            (ask 'wire query_wire jumper.id)
+            (ask 'trace query_trace jumper.id)
+        )
+    )
+
+    (def main
+        (
+            :validation (report branches connections marking)
+            :questions questions
+        )
+    )
+)
 ```
-
-## `main`
-
-Evaluate the example once and export its structured report. The list around branch is significant: adding another branch here enables project-wide channel, ID and sleeve checks. Supply the corresponding complete list of connections as the second argument. The CLI renders violations, missing fields, labels and connections from this value.
-
----
 
 [↑ Studio](README.md)

@@ -2,10 +2,11 @@
 module Main (main) where
 
 import Control.Monad (unless)
+import Data.Text qualified as T
 import Data.Text.IO qualified as T
 import Glue.IR (IR (List))
-import Report (renderReport)
-import Lighting (runLighting)
+import Report (renderReport, renderQuery)
+import Lighting (runLighting, runQuery, runConnections)
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
 
@@ -16,12 +17,24 @@ import System.Exit (exitFailure)
 main :: IO ()
 main = do
     args <- getArgs
-    -- Accept a single optional entry path. Invalid invocations fail before opening project
-    -- files.
-    value <- case args of
-        [] -> runLighting "main.glue"
-        [path] -> runLighting path
-        _ -> fail "Usage: studio [main.glue]"
+    let usage = "Usage: studio [main.glue|connections] | studio (relay|breaker|load|wire|trace) ID"
+    case args of
+        [] -> validate "main.glue"
+        ["--help"] -> putStrLn usage
+        ["connections"] -> runConnections >>= display "wire"
+        [path] -> validate path
+        [command, tag] | command `elem` ["relay", "breaker", "load", "wire", "trace"] -> do
+            let verb = T.pack command
+            runQuery verb (T.pack tag) >>= display verb
+        _ -> fail usage
+  where
+    display command (List rows) = T.putStr (renderQuery command rows)
+    display _ _ = fail "Expected query rows"
+
+-- | Reports and regression suites share the original validation exit status.
+validate :: FilePath -> IO ()
+validate path = do
+    value <- runLighting path
     case value of
         -- A test-style entry returns an empty list on success. Preserve each diagnostic object
         -- when a case fails.

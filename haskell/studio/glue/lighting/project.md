@@ -10,7 +10,7 @@ Change only the assigned channel from one to two. The assignment is in range, bu
 
 Imports: [`automation.types`](../automation/types.md), [`automation.catalog`](../automation/catalog.md), [`electrical.types`](../electrical/types.md), [`marking.types`](../marking/types.md), [`protection.types`](../protection/types.md), [`protection.catalog`](../protection/catalog.md), [`wiring.types`](../wiring/types.md), [`wiring.catalog`](../wiring/catalog.md), [`wiring.connections`](../wiring/connections.md), [`lighting.types`](types.md), [`lighting.catalog`](catalog.md).
 
-Exports: `living_room`, `relay`, `channel`, `breaker`, `cable`, `jumper`, `neutral`, `earth`, `branch`, `connections`, `marking`.
+Exports: `living_room`, `relay`, `channel`, `breaker`, `cable`, `jumper`, `neutral`, `earth`, `branch`, `branches`, `connections`, `marking`.
 
 ## `living_room`
 
@@ -83,6 +83,17 @@ Assemble the intended line from the load, selected channel, protective device, t
 ```lisp
 (def branch (Branch :load living_room :channel channel :breaker breaker
     :cable cable :jumper jumper :neutral neutral :earth earth))
+```
+
+## `branches`
+
+The report and [queries](queries.md) use this ordered list of assignments.
+Add every branch here and record its terminations in the shared table.
+
+```lisp
+(def branches
+    (# branch)
+)
 ```
 
 ## `connections`

@@ -1,0 +1,39 @@
+(module query
+    (export
+        query_relay
+        query_breaker
+        query_load
+        query_wire
+        query_trace
+    )
+
+    (import lighting.project)
+    (import lighting.queries)
+    (import wiring.trace)
+
+    ; Bind each query to the same project tables as the validation entry point.
+    ; Keep the complete branch so the caller can inspect the selected equipment.
+    (def (query_relay id)
+        (by_relay branches id)
+    )
+
+    ; A shared breaker can return multiple lighting groups.
+    (def (query_breaker id)
+        (by_breaker branches id)
+    )
+
+    ; Preserve conflicting assignments for inspection before validation.
+    (def (query_load id)
+        (by_load branches id)
+    )
+
+    ; Show only the recorded ends of each core in the requested run.
+    (def (query_wire id)
+        (on_wire connections id)
+    )
+
+    ; Include onward paths through possible relay contacts for each core.
+    (def (query_trace id)
+        (trace_wire branches connections id)
+    )
+)
