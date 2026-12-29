@@ -3,7 +3,7 @@ module Types.Glue.Lib.Explain (explain) where
 import Data.Map.Strict qualified as Map
 import Glue.IR (IR (..))
 import Types.Glue.Lib.Search (Mode (..), prepare)
-import Types.Glue.Lib.Types.Schema (Expr, failure)
+import Glue.Lib.Types.Value (Expr, failure)
 import Types.Search.Plan (counts)
 
 explain :: Expr
