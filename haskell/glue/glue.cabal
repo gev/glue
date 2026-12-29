@@ -132,6 +132,17 @@ library
     Glue.Lib.Math.Utility.Trunc
     Glue.Lib.Module
     Glue.Lib.Module.Import
+    Glue.Lib.Types
+    Glue.Lib.Types.Complement
+    Glue.Lib.Types.Construct
+    Glue.Lib.Types.Difference
+    Glue.Lib.Types.Intersection
+    Glue.Lib.Types.List
+    Glue.Lib.Types.Match
+    Glue.Lib.Types.Type
+    Glue.Lib.Types.Union
+    Glue.Lib.Types.Valid
+    Glue.Lib.Types.Value
     Glue.Module
     Glue.Module.Cache
     Glue.Module.Error
@@ -260,6 +271,18 @@ test-suite glue-test
     Glue.Lib.Math.Utility.MinSpec
     Glue.Lib.Math.Utility.RoundSpec
     Glue.Lib.Math.Utility.TruncSpec
+    Glue.Lib.Types.ComplementSpec
+    Glue.Lib.Types.ConstructSpec
+    Glue.Lib.Types.DifferenceSpec
+    Glue.Lib.Types.Helpers
+    Glue.Lib.Types.IntersectionSpec
+    Glue.Lib.Types.ListSpec
+    Glue.Lib.Types.MatchSpec
+    Glue.Lib.Types.TypeSpec
+    Glue.Lib.Types.UnionSpec
+    Glue.Lib.Types.ValidSpec
+    Glue.Lib.Types.ValueSpec
+    Glue.Lib.TypesSpec
     Glue.Module.CacheSpec
     Glue.Module.RegistrationSpec
     Glue.Module.RegistrySpec
@@ -267,6 +290,7 @@ test-suite glue-test
     Glue.ParseSpec
     Glue.SerializeSpec
     Glue.TestUtils
+    Glue.TypesIntegrationSpec
 
   main-is: Spec.hs
   build-depends:
