@@ -1,7 +1,8 @@
 packages: haskell/*/*.cabal
 
 constraints:
-    base >= 4.19 && < 5
+    base >= 4.19 && < 5,
+    QuickCheck < 2.18.1
 
 package *
     ghc-options: 
