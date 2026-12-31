@@ -242,6 +242,10 @@ Eval<Ir> createPadding(EdgeInsetsGeometry insets) {
 }
 ```
 
+### Menu builders
+
+The `:item-builder` property of `popup-menu-button` accepts a native `PopupMenuItemBuilder<Ir>` or a Glue function of one argument. Evaluate the function when Flutter supplies the build context, with that context also in the Glue runtime. Check that the result is a list of `PopupMenuEntry<Ir>` values. The `:on-selected` callback receives the original Glue value, including quoted symbols and lists.
+
 ## 5. Testing
 
 ### Module Tests

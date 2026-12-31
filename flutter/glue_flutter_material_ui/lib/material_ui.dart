@@ -8,6 +8,7 @@ import 'package:glue_flutter_material_ui/src/styles/floating_action_button_locat
 import 'package:glue_flutter_material_ui/src/styles/input_border_none.dart';
 import 'package:glue_flutter_material_ui/src/styles/input_decoration.dart';
 import 'package:glue_flutter_material_ui/src/styles/outline_input_border.dart';
+import 'package:glue_flutter_material_ui/src/styles/popup_menu_position.dart';
 import 'package:glue_flutter_material_ui/src/styles/segmented_button_style.dart';
 import 'package:glue_flutter_material_ui/src/styles/text_theme.dart';
 import 'package:glue_flutter_material_ui/src/styles/theme.dart';
@@ -56,6 +57,7 @@ import 'package:glue_flutter_material_ui/src/widgets/navigation_drawer.dart';
 import 'package:glue_flutter_material_ui/src/widgets/navigation_rail.dart';
 import 'package:glue_flutter_material_ui/src/widgets/outlined_button.dart';
 import 'package:glue_flutter_material_ui/src/widgets/popup_menu_button.dart';
+import 'package:glue_flutter_material_ui/src/widgets/popup_menu_item.dart';
 import 'package:glue_flutter_material_ui/src/widgets/radio.dart';
 import 'package:glue_flutter_material_ui/src/widgets/refresh_indicator.dart';
 import 'package:glue_flutter_material_ui/src/widgets/scaffold.dart';
@@ -118,6 +120,7 @@ final ModuleInfo uiMaterialModule = nativeModule('ui.material', [
   ('data-table', dataTable),
   ('tooltip', tooltip),
   ('popup-menu-button', popupMenuButton),
+  ('popup-menu-item', popupMenuItem),
   ('dropdown-button', dropdownButton),
   ('refresh-indicator', refreshIndicator),
   ('circular-progress-indicator', circularProgressIndicator),
@@ -145,6 +148,7 @@ final ModuleInfo uiMaterialModule = nativeModule('ui.material', [
   ('drag-start-behavior', dragStartBehavior),
   ('floating-action-button-location', floatingActionButtonLocation),
   ('dynamic-scheme-variant', dynamicSchemeVariant),
+  ('popup-menu-position', popupMenuPosition),
   // Material theme functions and objects
   ('theme-dark', themeDark),
   ('theme-light', themeLight),

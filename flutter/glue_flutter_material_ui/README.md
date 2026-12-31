@@ -33,6 +33,22 @@ Glue Flutter provides a framework-agnostic UI module implementation for Flutter,
 - `center` - Center child widgets
 - `sized-box` - Creates a box with specific width and height
 
+### Popup menus
+
+`popup-menu-button` calls `:item-builder` with the current build context each time the menu opens. Return a list of menu entries. Use `popup-menu-position.over` or `popup-menu-position.under` to position it. Pass a child or an icon, or omit both for the platform default.
+
+```clojure
+(popup-menu-button
+    :child (text :text "Order")
+    :position popup-menu-position.under
+    :item-builder (\ (context) (list
+        (popup-menu-item :value 0 :child (text :text "Name"))
+        (popup-menu-item :value 1 :child (text :text "Date"))))
+    :on-selected (\ (value) (print value)))
+```
+
+`:on-opened` and `:on-canceled` take no arguments. `:on-selected` receives the chosen value. A `popup-menu-item` requires `:child` and accepts `:key`, `:value`, `:on-tap`, `:enabled`, `:height`, `:padding`, `:text-style`, `:label-text-style` and `:mouse-cursor`.
+
 ## Enum Constants
 
 Glue Flutter provides direct access to Flutter enum values through **enum union objects**. Instead of using string parsing, you access enum values directly as object properties.

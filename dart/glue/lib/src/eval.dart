@@ -14,13 +14,10 @@ class Eval<T> {
 
   const Eval(this._run);
 
-  /// Create a successful evaluation
   static Eval<T> pure<T>(T value) => Eval((runtime) => Right((value, runtime)));
 
-  /// Map over the result
   Eval<U> map<U>(U Function(T) f) => bind((value) => Eval.pure(f(value)));
 
-  /// FlatMap (bind) operation
   Eval<U> bind<U>(Eval<U> Function(T) f) => Eval((runtime) {
     final result = runEval(this, runtime);
     return result.match((error) => Left(error), (value) {
