@@ -18,6 +18,7 @@ import 'package:glue_flutter_ui/src/styles/cross_axis_alignment.dart';
 import 'package:glue_flutter_ui/src/styles/duration.dart';
 import 'package:glue_flutter_ui/src/styles/edge_insets.dart';
 import 'package:glue_flutter_ui/src/styles/filter_quality.dart';
+import 'package:glue_flutter_ui/src/styles/flex_fit.dart';
 import 'package:glue_flutter_ui/src/styles/flutter_logo_style.dart';
 import 'package:glue_flutter_ui/src/styles/font_weight.dart';
 import 'package:glue_flutter_ui/src/styles/gradient.dart';
@@ -58,6 +59,7 @@ import 'package:glue_flutter_ui/src/widgets/container.dart';
 import 'package:glue_flutter_ui/src/widgets/custom_scroll_view.dart';
 import 'package:glue_flutter_ui/src/widgets/expanded.dart';
 import 'package:glue_flutter_ui/src/widgets/fitted_box.dart';
+import 'package:glue_flutter_ui/src/widgets/flexible.dart';
 import 'package:glue_flutter_ui/src/widgets/grid_view.dart';
 import 'package:glue_flutter_ui/src/widgets/hero.dart';
 import 'package:glue_flutter_ui/src/widgets/hero_mode.dart';
@@ -97,6 +99,7 @@ final ModuleInfo uiCoreModule = nativeModule('ui.core', [
   ('custom-scroll-view', customScrollView),
   ('expanded', expanded),
   ('fitted-box', fittedBox),
+  ('flexible', flexible),
   ('grid-view', gridView),
   ('icon', icon),
   ('image', image),
@@ -190,6 +193,7 @@ final ModuleInfo uiCoreModule = nativeModule('ui.core', [
   ('alignment', alignment),
   ('blur-style', blurStyle),
   ('cross-axis-alignment', crossAxisAlignment),
+  ('flex-fit', flexFit),
   ('main-axis-alignment', mainAxisAlignment),
   ('main-axis-size', mainAxisSize),
   ('wrap-alignment', wrapAlignment),

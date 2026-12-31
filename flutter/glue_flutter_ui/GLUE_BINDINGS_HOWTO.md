@@ -242,6 +242,10 @@ Eval<Ir> createPadding(EdgeInsetsGeometry insets) {
 }
 ```
 
+### Flexible layout
+
+Register `flexible` as a core widget and `flex-fit` as an enum object in `ui.dart`. The widget accepts a required child and forwards the key, flex factor and fit to Flutter. Both `flex-fit.tight` and `flex-fit.loose` carry native `FlexFit` values.
+
 ## 5. Testing
 
 ### Module Tests

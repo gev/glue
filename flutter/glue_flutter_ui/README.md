@@ -33,6 +33,16 @@ Glue Flutter provides a framework-agnostic UI module implementation for Flutter,
 - `center` - Center child widgets
 - `sized-box` - Creates a box with specific width and height
 
+### Flexible children
+
+Inside a row or column, `flexible` accepts `:key`, `:flex`, `:fit` and a required `:child`. The defaults are `:flex 1` and `:fit flex-fit.loose`. Use `flex-fit.tight` to fill the allocated space or `flex-fit.loose` to let the child use less. With `:flex 0` the child determines its own size.
+
+```clojure
+(row :children (list
+    (flexible :flex 2 :fit flex-fit.tight :child (text :text "Title"))
+    (text :text "Details")))
+```
+
 ## Enum Constants
 
 Glue Flutter provides direct access to Flutter enum values through **enum union objects**. Instead of using string parsing, you access enum values directly as object properties.
