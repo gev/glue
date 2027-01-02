@@ -28,7 +28,9 @@ data Schema
     | Choices [Expr]
     | ListOf Schema
     | Record (Map Text Schema)
-    | Predicate (Expr -> Eval Bool)
+    | Constant Bool
+    | AnyObject
+    | Predicate Expr
     | Union Schema Schema
     | Intersection Schema Schema
     | Difference Schema Schema
@@ -41,8 +43,8 @@ failure = throwError . runtimeException "type-error" . String
 
 schemaOf :: Expr -> Eval Schema
 schemaOf (NativeValue value) | Just schema <- extractValue value = pure schema
-schemaOf f@NativeFunc{} = pure (Predicate (testPredicate f))
-schemaOf f@Closure{} = pure (Predicate (testPredicate f))
+schemaOf f@NativeFunc{} = pure (Predicate f)
+schemaOf f@Closure{} = pure (Predicate f)
 schemaOf _ = failure "Expected a type or predicate"
 
 -- apply evaluates its arguments. Keep symbols and lists as data.
@@ -63,7 +65,10 @@ accepts (Record fields) (Object props)
         let checks = Map.intersectionWith accepts fields props
         andM (Map.elems checks)
 accepts Record{} _ = pure False
-accepts (Predicate check) x = check x
+accepts (Constant result) _ = pure result
+accepts AnyObject Object{} = pure True
+accepts AnyObject _ = pure False
+accepts (Predicate f) x = testPredicate f x
 accepts (Union a b) x = do
     ok <- accepts a x
     if ok then pure True else accepts b x

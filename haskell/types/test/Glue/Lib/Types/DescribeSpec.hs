@@ -10,7 +10,7 @@ import Test.Hspec
 spec :: Spec
 spec = describe "Glue.Lib.Types.Describe" do
     it "describes computed schemas without running predicates" do
-        let schema = ListOf (Intersection (Scalar SInteger) (Predicate (const (failure "unexpected call"))))
+        let schema = ListOf (Intersection (Scalar SInteger) (Predicate unexpectedPredicate))
         describeImpl (wrap schema) `returns`
             List [Symbol "List", List [Symbol "intersection", Symbol "Integer", Symbol "predicate"]]
     it "describes anonymous records structurally" do

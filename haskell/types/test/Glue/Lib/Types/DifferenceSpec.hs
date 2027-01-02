@@ -16,9 +16,8 @@ spec = describe "Glue.Lib.Types.Difference" do
                 traverse (accepts schema . Integer) [1 .. 4]
         run `returns` [True, False, False, False]
     it "skips an unnecessary predicate" do
-        let bad = wrap (Predicate (const (failure "unexpected call")))
-            run = do
-                schema <- invoke (differenceImpl one) bad >>= schemaOf
+        let run = do
+                schema <- invoke (differenceImpl one) unexpectedPredicate >>= schemaOf
                 accepts schema (Integer 2)
         run `returns` False
     it "rejects an invalid right operand" do

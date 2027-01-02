@@ -12,7 +12,7 @@ import Glue.Lib.Types.Match qualified as Match
 import Glue.Lib.Types.Type qualified as Type
 import Glue.Lib.Types.Union qualified as Union
 import Glue.Lib.Types.Valid qualified as Valid
-import Glue.Lib.Types.Value (Scalar (..), Schema (Choices, Predicate, Scalar, Union), wrap)
+import Glue.Lib.Types.Value (Scalar (..), Schema (AnyObject, Choices, Constant, Scalar, Union), wrap)
 import Glue.Module (ModuleInfo, nativeModule)
 
 types :: ModuleInfo Eval
@@ -28,8 +28,8 @@ types =
         , ("intersection", Intersection.intersection)
         , ("difference", Difference.difference)
         , ("complement", Complement.complement)
-        , primitive "Any" (const True)
-        , primitive "Never" (const False)
+        , primitive "Any" (Constant True)
+        , primitive "Never" (Constant False)
         , ("Void", wrap (Choices [Void]))
         , ("Integer", wrap integer)
         , ("Float", wrap floating)
@@ -38,11 +38,9 @@ types =
         , ("Bool", wrap (Scalar SBool))
         , ("Symbol", wrap (Scalar SSymbol))
         , ("List", List.list)
-        , primitive "Object" \case
-            Object{} -> True
-            _ -> False
+        , primitive "Object" AnyObject
         ]
   where
     integer = Scalar SInteger
     floating = Scalar SFloat
-    primitive name check = (name, Describe.withDescription (Predicate (pure . check)) (Symbol name))
+    primitive name schema = (name, Describe.withDescription schema (Symbol name))

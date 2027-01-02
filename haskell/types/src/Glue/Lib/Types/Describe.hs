@@ -32,6 +32,9 @@ render = \case
     Choices xs -> List xs
     Record fields -> Object (Map.map render fields)
     ListOf element -> List [Symbol "List", render element]
+    Constant True -> Symbol "Any"
+    Constant False -> Symbol "Never"
+    AnyObject -> Symbol "Object"
     Predicate{} -> Symbol "predicate"
     Union (Scalar SInteger) (Scalar SFloat) -> Symbol "Number"
     Union a b -> operation "union" a b

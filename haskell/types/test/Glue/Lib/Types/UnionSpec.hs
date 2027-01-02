@@ -16,9 +16,8 @@ spec = describe "Glue.Lib.Types.Union" do
                 traverse (accepts schema . Integer) [1 .. 4]
         run `returns` [True, True, True, False]
     it "skips an unnecessary predicate" do
-        let bad = wrap (Predicate (const (failure "unexpected call")))
-            run = do
-                schema <- invoke (unionImpl one) bad >>= schemaOf
+        let run = do
+                schema <- invoke (unionImpl one) unexpectedPredicate >>= schemaOf
                 accepts schema (Integer 1)
         run `returns` True
     it "rejects an invalid right operand" do

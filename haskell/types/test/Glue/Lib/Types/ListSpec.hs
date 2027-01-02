@@ -12,18 +12,18 @@ spec = describe "Glue.Lib.Types.List" do
         let xs = [List [], List [Integer 1, Integer 1], List [Integer 1, Integer 2], Integer 1, Void]
         checkLists one xs [True, True, False, False, False]
     it "accepts arbitrary elements for List Any" do
-        checkLists (wrap (Predicate (const (pure True)))) [List [Void, Symbol "x", List []], String ""] [True, False]
+        checkLists (wrap (Constant True)) [List [Void, Symbol "x", List []], String ""] [True, False]
     it "accepts only the empty list for List Never" do
-        checkLists (wrap (Predicate (const (pure False)))) [List [], List [Void], Void] [True, False, False]
+        checkLists (wrap (Constant False)) [List [], List [Void], Void] [True, False, False]
     it "checks nested lists recursively" do
         let run = do
                 schema <- listImpl one >>= listImpl >>= schemaOf
                 traverse (accepts schema) [List [List [Integer 1]], List [List [Integer 2]], List [Integer 1]]
         run `returns` [True, False, False]
     it "stops at the first mismatch" do
-        let check Void = pure False
+        let check Void = pure (Bool False)
             check _ = failure "unexpected element"
-        checkLists (wrap (Predicate check)) [List [Void, Integer 1]] [False]
+        checkLists (NativeFunc check) [List [Void, Integer 1]] [False]
     it "rejects an invalid element type" do
         fails (listImpl (Integer 1))
 

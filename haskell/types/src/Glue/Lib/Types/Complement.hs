@@ -8,4 +8,4 @@ complement :: Expr
 complement = NativeFunc complementImpl
 
 complementImpl :: Expr -> Eval Expr
-complementImpl t = wrap . Difference (Predicate (const (pure True))) <$> schemaOf t
+complementImpl t = wrap . Difference (Constant True) <$> schemaOf t

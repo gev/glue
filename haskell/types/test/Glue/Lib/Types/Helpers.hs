@@ -17,6 +17,9 @@ fails action = runEvalSimple action [mempty] >>= \result -> result `shouldSatisf
 one :: Expr
 one = wrap (Choices [Integer 1])
 
+unexpectedPredicate :: Expr
+unexpectedPredicate = NativeFunc \_ -> failure "unexpected call"
+
 invoke :: Eval Expr -> Expr -> Eval Expr
 invoke action x = action >>= \case
     NativeFunc f -> f x

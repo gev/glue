@@ -23,10 +23,7 @@ spec = describe "Glue.Lib.Types.Value" do
         let record = Record . Map.fromList
             lamp = record [("kind", Choices [Symbol "lamp"]), ("on", Choices [Bool True, Bool False])]
             sensor = record [("kind", Choices [Symbol "sensor"]), ("samples", ListOf number)]
-            number = Predicate \case
-                Integer{} -> pure True
-                Float{} -> pure True
-                _ -> pure False
+            number = Union (Scalar SInteger) (Scalar SFloat)
             room = record [("devices", ListOf (Union lamp sensor))]
             level = record [("rooms", ListOf room)]
             house = record [("floors", ListOf level)]

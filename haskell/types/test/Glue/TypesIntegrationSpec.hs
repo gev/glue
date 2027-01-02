@@ -29,6 +29,28 @@ spec = describe "Glue types integration" do
     it "filters using a predicate defined in Glue" do
         evaluate "(do (def (even? x) (== (% x 2) 0)) (type Even even?) (filter (valid? Even) (list 1 2 3 4)))"
             (List [Integer 2, Integer 4])
+    it "applies a partial native function and a Glue closure to the same values" do
+        let source = Text.unlines
+                [ "(do"
+                , "  (type Adult (intersection Integer (<= 18)))"
+                , "  (def (adult? age) (>= age 18))"
+                , "  (type AdultByClosure (intersection Integer adult?))"
+                , "  (def ages (list 17 18 19))"
+                , "  (list (filter (valid? Adult) ages)"
+                , "        (filter (valid? AdultByClosure) ages)))"
+                ]
+            adults = List [Integer 18, Integer 19]
+        evaluate source (List [adults, adults])
+    it "keeps the bounds captured by a nested type family" do
+        let source = Text.unlines
+                [ "(do"
+                , "  (def (between? low high x) (and (>= x low) (<= x high)))"
+                , "  (type (Range low high) (intersection Integer (between? low high)))"
+                , "  (type (ChannelIndex count) (Range 1 count))"
+                , "  (type Index (ChannelIndex 2))"
+                , "  (filter (valid? Index) (list 0 1 2 3 1.5 void)))"
+                ]
+        evaluate source (List [Integer 1, Integer 2])
     it "matches a computed type with a captured parameter" do
         evaluate "(do (def (divisible-by n x) (== (% x n) 0)) (type (Divisible n) (divisible-by n)) (match 9 ((Divisible 2) 2) ((Divisible 3) 3) (_ 0)))"
             (Integer 3)

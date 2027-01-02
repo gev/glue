@@ -16,9 +16,8 @@ spec = describe "Glue.Lib.Types.Intersection" do
                 traverse (accepts schema . Integer) [1 .. 4]
         run `returns` [False, True, False, False]
     it "skips an unnecessary predicate" do
-        let bad = wrap (Predicate (const (failure "unexpected call")))
-            run = do
-                schema <- invoke (intersectionImpl one) bad >>= schemaOf
+        let run = do
+                schema <- invoke (intersectionImpl one) unexpectedPredicate >>= schemaOf
                 accepts schema (Integer 2)
         run `returns` False
     it "rejects an invalid right operand" do
