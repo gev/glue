@@ -8,7 +8,10 @@ author: ReactHome Team
 maintainer: gazdovsky@gmail.com
 category: Database
 build-type: Simple
-data-files: lighting.glue
+data-files:
+  channels.glue
+  lighting.glue
+
 extra-doc-files: README.md
 
 common common-options
@@ -36,9 +39,12 @@ library
   -- cabal-gild: discover src
   exposed-modules:
     Glue.Lib.SQL
+    Glue.Lib.SQL.CreateTable
+    Glue.Lib.SQL.Error
     Glue.Lib.SQL.Expression
     Glue.Lib.SQL.Fragment
     Glue.Lib.SQL.From
+    Glue.Lib.SQL.Function
     Glue.Lib.SQL.OrderBy
     Glue.Lib.SQL.Params
     Glue.Lib.SQL.Query
@@ -47,6 +53,8 @@ library
     Glue.Lib.SQL.SchemaOf
     Glue.Lib.SQL.Select
     Glue.Lib.SQL.Table
+    Glue.Lib.SQL.Term
+    Glue.Lib.SQL.Valid
     Glue.Lib.SQL.Value
     Glue.Lib.SQL.Variable
 
@@ -60,9 +68,11 @@ test-suite sql-test
   hs-source-dirs: test
   -- cabal-gild: discover test --exclude=*/Spec.hs
   other-modules:
+    Glue.Lib.SQL.CreateTableSpec
     Glue.Lib.SQL.ExpressionSpec
     Glue.Lib.SQL.FragmentSpec
     Glue.Lib.SQL.FromSpec
+    Glue.Lib.SQL.FunctionSpec
     Glue.Lib.SQL.Helpers
     Glue.Lib.SQL.OrderBySpec
     Glue.Lib.SQL.ParamsSpec
@@ -72,6 +82,8 @@ test-suite sql-test
     Glue.Lib.SQL.SchemaOfSpec
     Glue.Lib.SQL.SelectSpec
     Glue.Lib.SQL.TableSpec
+    Glue.Lib.SQL.TermSpec
+    Glue.Lib.SQL.ValidSpec
     Glue.Lib.SQL.ValueSpec
     Glue.Lib.SQL.VariableSpec
     Glue.Lib.SQLSpec

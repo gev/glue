@@ -1,7 +1,7 @@
 module Glue.Lib.SQL.Value (
-    Kind (..), Field (..), Fields, Table (..), Query (..),
-    failure, checkName, expectQuery, rowSchema,
-    scalar, numeric, compatible, fieldOf, nullableField,
+    Kind (..), Field (..), Fields, Table (..), Query (..), CreateTable (..),
+    failure, checkName, expectQuery, statementOf, rowSchema,
+    scalar, baseField, numeric, compatible, fieldOf, nullableField,
 ) where
 
 import Control.Monad (foldM, when)
@@ -9,8 +9,8 @@ import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
 import Data.Text (Text)
 import Data.Text qualified as Text
-import Glue.Eval (Eval, throwError)
-import Glue.Eval.Exception (runtimeException)
+import Glue.Eval (Eval)
+import Glue.Lib.SQL.Error (failure)
 import Glue.IR (IR (..), extractValue)
 import Glue.Lib.SQL.Fragment (Fragment)
 import Glue.Lib.Types.Value (Expr, Scalar (..), Schema (..), scalarOf)
@@ -33,8 +33,11 @@ data Query = Query
     , output :: [(Text, Field)]
     }
 
-failure :: Text -> Eval a
-failure = throwError . runtimeException "sql-error" . String
+newtype CreateTable = CreateTable Fragment
+
+statementOf :: Expr -> Eval Fragment
+statementOf (NativeValue value) | Just (CreateTable sql) <- extractValue value = pure sql
+statementOf value = statement <$> expectQuery value
 
 checkName :: Text -> Eval ()
 checkName name = when (Text.null name || Text.any (== '\0') name) do
@@ -49,6 +52,10 @@ rowSchema fields = Record (Map.map schema (Map.fromList fields))
 
 scalar :: Scalar -> Field
 scalar s = Field (Exact s) (Scalar s) False
+
+baseField :: Kind -> Field
+baseField (Exact kind) = scalar kind
+baseField Number = Field Number (Union (Scalar SInteger) (Scalar SFloat)) False
 
 numeric :: Kind -> Bool
 numeric k = k == Exact SInteger || k == Exact SFloat || k == Number

@@ -1,0 +1,30 @@
+(do
+    (def (between? low high x)
+        (and (>= x low) (<= x high)))
+
+    (type (Range low high) (intersection Integer (between? low high)))
+    (type (ChannelIndex count) (Range 1 count))
+
+    (type Device (:id Integer :channels Integer))
+    (type Channel (:device_id Integer :index Integer))
+    (def devices (table 'devices Device))
+    (def channels (table 'channels Channel))
+
+    (def valid-channels
+        (query
+            (devices :id ?device :channels ?count)
+            (channels :device_id ?device :index ?index)
+            (valid? (ChannelIndex ?count) ?index)
+            (select ?device ?index)
+            (order-by ?device ?index)))
+
+    (def violations
+        (query
+            (devices :id ?device :channels ?count)
+            (channels :device_id ?device :index ?index)
+            (not (valid? (ChannelIndex ?count) ?index))
+            (select ?device ?index)
+            (order-by ?device ?index)))
+
+    (:valid (run db valid-channels)
+     :violations (run db violations)))

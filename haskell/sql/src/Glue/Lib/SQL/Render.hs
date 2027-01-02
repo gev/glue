@@ -7,5 +7,5 @@ import Glue.Lib.Types.Value (Expr)
 
 render :: Expr
 render = NativeFunc \value -> do
-    q <- expectQuery value
-    pure (String q.statement.sqlText)
+    sql <- statementOf value
+    pure (String sql.sqlText)

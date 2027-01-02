@@ -8,4 +8,4 @@ spec :: Spec
 spec = describe "Glue.Lib.SQL" do
     it "exports the SQL module" do
         sql.moduleName `shouldBe` "sql"
-        sql.exports `shouldMatchList` ["table", "query", "sql", "params", "schema-of", "run"]
+        sql.exports `shouldMatchList` ["table", "create-table", "query", "sql", "params", "schema-of", "run"]

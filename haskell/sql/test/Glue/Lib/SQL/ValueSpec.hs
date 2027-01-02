@@ -15,7 +15,8 @@ spec = describe "Glue.Lib.SQL.Value" do
         compatible (Exact SBool) (Exact SInteger) `shouldBe` False
 
     it "preserves refinements without evaluating predicates to determine storage" do
-        let schema = Intersection (Scalar SInteger) (Predicate (const (failure "unexpected probe")))
+        let check = NativeFunc \_ -> failure "unexpected probe"
+            schema = Intersection (Scalar SInteger) (Predicate check)
         runEvalSimple (fieldOf "id" schema) [mempty] >>= \case
             Left err -> expectationFailure (show err)
             Right (field, _) -> field.kind `shouldBe` Exact SInteger

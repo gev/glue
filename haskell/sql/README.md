@@ -1,6 +1,6 @@
 # SQL
 
-`Glue.Lib.SQL` builds typed, parameterized SQLite SELECT queries. The bundled
+`Glue.Lib.SQL` builds typed SQLite queries and table definitions. The bundled
 [lighting.glue](lighting.glue) totals the lighting power in each room. From
 the repository root, run the demo and the tests with
 
@@ -111,7 +111,68 @@ Include `Glue.Lib.SQL.sql` alongside the usual
 with `Glue.Lib.SQL.Run.database`. The host owns the connection. See
 [app/Main.hs](app/Main.hs) for the full setup.
 
-This version supports SELECT. The expression compiler recognizes the operators
-listed above. Wrap a query in a Glue function to parameterize it. Arbitrary
-Glue closures inside SQL expressions, schema migration and writes are outside
-the current API.
+## Types that depend on a row
+
+Run [channels.glue](channels.glue) with `cabal run sql -- --channels`.
+Device 1 has two channels and device 2 has one. The same index 2 passes
+for the first device and fails for the second.
+
+```lisp
+(def (between? low high x) (and (>= x low) (<= x high)))
+(type (Range low high) (intersection Integer (between? low high)))
+(type (ChannelIndex count) (Range 1 count))
+
+(query
+    (devices :id ?device :channels ?count)
+    (channels :device_id ?device :index ?index)
+    (valid? (ChannelIndex ?count) ?index)
+    (select ?device ?index)
+    (order-by ?device ?index))
+```
+
+SQLite checks the bounds for each joined row. The lower bound is a bound
+parameter. The upper bound refers to the device column. A type argument can
+also be an expression such as `(+ ?count 1)`. Use
+`(not (valid? (ChannelIndex ?count) ?index))` to find violations, or
+`(select (:ok (valid? (ChannelIndex ?count) ?index)))` to return a boolean.
+The demo checks indices 0, 1, 2 and 3 for device 1 and indices 1 and 2 for
+device 2. It reports (1, 0), (1, 3) and (2, 2) as violations.
+
+`valid?` handles scalar types, enumerations, records, `union`, `intersection`,
+`difference` and `complement`. Pass a source alias to check all of its fields.
+A NULL fails the check for Integer and passes the check for `(union Integer Void)`.
+
+Glue functions such as `(between? 1 ?count ?index)` can also appear directly
+in a query. The compiler expands a single expression in the function's lexical
+environment. The body can call other such functions and use the SQL operators
+above. Native predicates without a translatable body and list membership
+are unsupported.
+
+## Creating a table from a type
+
+The same rule can be fixed when declaring a table. Save this example as
+`create.glue` and run `cabal run sql -- --write house.db create.glue`.
+
+```lisp
+(do
+    (def (between? low high x) (and (>= x low) (<= x high)))
+    (type (Range low high) (intersection Integer (between? low high)))
+    (type (ChannelIndex count) (Range 1 count))
+    (type (Channel count) (:device_id Integer :index (ChannelIndex count)))
+
+    (def channels (table 'channels (Channel 12)))
+    (def ddl (create-table channels))
+    (run db ddl))
+```
+
+`table` describes the columns. `create-table` builds a statement, and
+`(sql ddl)` shows it without running it. Only `(run db ddl)` creates the
+table and returns `void`. The CLI needs `--write` for this operation. It
+creates the database file if missing. An existing table causes an error.
+
+SQLite enforces storage classes, required fields and translated refinements
+through `NOT NULL` and `CHECK`. Here it rejects indices below 1 or above 12,
+including writes from other applications. SQLite requires literal constants
+inside CHECK, so `(params ddl)` is empty. SELECT values stay parameterized.
+Use a query for bounds from another table. The library does not migrate
+existing tables or implement INSERT, UPDATE or DELETE.

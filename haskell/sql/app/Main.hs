@@ -25,15 +25,22 @@ import System.Exit (die)
 main :: IO ()
 main = handle databaseError do
     getArgs >>= \case
-        [] -> bracket (SQLite.open ":memory:") SQLite.close runDemo
+        [] -> runDemo "lighting.glue" lighting
+        ["--channels"] -> runDemo "channels.glue" channels
+        ["--write", path, file] -> bracket (openWritable path) SQLite.close \db -> runFile db file
         [path, file] -> bracket (openReadOnly path) SQLite.close \db -> runFile db file
-        _ -> die "Usage: sql [DATABASE FILE.glue]"
+        _ -> die "Usage: sql [--channels | [--write] DATABASE FILE.glue]"
   where
     databaseError :: SQLite.SQLError -> IO ()
     databaseError = die . show
 
 openReadOnly :: FilePath -> IO SQLite.Database
 openReadOnly path = SQLite.open2 (Text.pack path) [SQLite.SQLOpenReadOnly] SQLite.SQLVFSDefault
+
+openWritable :: FilePath -> IO SQLite.Database
+openWritable path = SQLite.open2 (Text.pack path) flags SQLite.SQLVFSDefault
+  where
+    flags = [SQLite.SQLOpenReadWrite, SQLite.SQLOpenCreate]
 
 runFile :: SQLite.Database -> FilePath -> IO ()
 runFile db file = do
@@ -45,14 +52,23 @@ runFile db file = do
         Left err -> die (Text.unpack (prettyShow err))
         Right (value, _) -> print value
 
-runDemo :: SQLite.Database -> IO ()
-runDemo db = do
-    SQLite.exec db demo
-    file <- getDataFileName "lighting.glue"
+runDemo :: FilePath -> Text -> IO ()
+runDemo name setup = bracket (SQLite.open ":memory:") SQLite.close \db -> do
+    SQLite.exec db setup
+    file <- getDataFileName name
     runFile db file
 
-demo :: Text
-demo =
+channels :: Text
+channels =
+    Text.unlines
+        [ "CREATE TABLE devices (id INTEGER PRIMARY KEY, channels INTEGER);"
+        , "CREATE TABLE channels (device_id INTEGER, \"index\" INTEGER);"
+        , "INSERT INTO devices VALUES (1, 2), (2, 1);"
+        , "INSERT INTO channels VALUES (1, 0), (1, 1), (1, 2), (1, 3), (2, 1), (2, 2);"
+        ]
+
+lighting :: Text
+lighting =
     Text.unlines
         [ "CREATE TABLE rooms (id INTEGER PRIMARY KEY, name TEXT);"
         , "CREATE TABLE devices (id INTEGER PRIMARY KEY, room_id INTEGER);"

@@ -26,6 +26,9 @@ runImpl (NativeValue value) | Just db <- extractValue value =
 runImpl _ = failure "Expected a SQLite database"
 
 runQuery :: SQLite.Database -> Expr -> Eval Expr
+runQuery db (NativeValue value) | Just (CreateTable sql) <- extractValue value = do
+    result <- liftIO (execute db sql.sqlText [])
+    either failure (const (pure Void)) result
 runQuery db arg = do
     Query{..} <- expectQuery arg
     bindings <- traverse encode statement.parameters

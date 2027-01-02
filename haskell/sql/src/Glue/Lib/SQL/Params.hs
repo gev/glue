@@ -7,5 +7,5 @@ import Glue.Lib.Types.Value (Expr)
 
 params :: Expr
 params = NativeFunc \value -> do
-    q <- expectQuery value
-    pure (List q.statement.parameters)
+    sql <- statementOf value
+    pure (List sql.parameters)

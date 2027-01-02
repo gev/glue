@@ -1,6 +1,7 @@
 module Glue.Lib.SQL where
 
 import Glue.Eval (Eval)
+import Glue.Lib.SQL.CreateTable qualified as CreateTable
 import Glue.Lib.SQL.Params qualified as Params
 import Glue.Lib.SQL.Query qualified as Query
 import Glue.Lib.SQL.Render qualified as Render
@@ -14,6 +15,7 @@ sql =
     nativeModule
         "sql"
         [ ("table", Table.table)
+        , ("create-table", CreateTable.createTable)
         , ("query", Query.query)
         , ("sql", Render.render)
         , ("params", Params.params)

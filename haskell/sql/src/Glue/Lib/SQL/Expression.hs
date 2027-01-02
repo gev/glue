@@ -9,30 +9,22 @@ module Glue.Lib.SQL.Expression (
     requireNumber,
     predicate,
     condition,
+    validTerm,
 ) where
 
 import Control.Monad (unless, when)
-import Data.Set (Set)
+import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 import Data.Text (Text)
 import Glue.Eval (Eval, eval)
 import Glue.IR (IR (..))
 import Glue.Lib.SQL.Fragment
+import Glue.Lib.SQL.Function
+import Glue.Lib.SQL.Term
+import Glue.Lib.SQL.Valid qualified as Valid
 import Glue.Lib.SQL.Value
 import Glue.Lib.SQL.Variable
-import Glue.Lib.Types.Value (Expr, Scalar (..), Schema (..), accepts, scalarOf)
-
--- Track references outside aggregates so SQLite cannot silently pick
--- an arbitrary row when a projection is missing a GROUP BY key.
-data Term = Term
-    { code :: Fragment
-    , field :: Field
-    , columns :: Set Text
-    , aggregated :: Bool
-    }
-
-columnTerm :: Column -> Term
-columnTerm (Column ref field) = Term ref field (Set.singleton ref.sqlText) False
+import Glue.Lib.Types.Value (Expr, Scalar (..), Schema, accepts, scalarOf, schemaOf)
 
 literal :: Expr -> Eval Term
 literal value = case scalarOf value of
@@ -43,13 +35,20 @@ expression :: Scope -> Expr -> Eval Term
 expression scope = \case
     List (Symbol op : args) -> application scope op args
     List{} -> failure "Expected a SQL expression"
+    form | Map.null scope.sources -> eval form >>= capturedValue
     form -> resolve scope form >>= \case
         Just ref -> pure (columnTerm ref)
         Nothing -> eval form >>= literal
 
+capturedValue :: Expr -> Eval Term
+capturedValue value = case termOf value of
+    Just term -> pure term
+    Nothing -> literal value
+
 application :: Scope -> Text -> [Expr] -> Eval Term
 application scope op args = case (op, args) of
     ("quote", [value]) -> literal value
+    ("valid?", [target, subject]) -> membership scope target subject
     ("count", []) -> pure (Term "COUNT(*)" (scalar SInteger) Set.empty True)
     ("count", [arg]) -> aggregate scope "COUNT" arg
     ("sum", [arg]) -> aggregate scope "SUM" arg
@@ -64,7 +63,20 @@ application scope op args = case (op, args) of
         left <- expression scope x
         right <- expression scope y
         binary token left right
-    _ -> failure ("Unsupported SQL expression or arity: " <> op)
+    _ -> do
+        closure <- lookupFunction op
+        arguments <- traverse (argument scope (expression scope)) args
+        expand (expression emptyScope) closure arguments
+
+membership :: Scope -> Expr -> Expr -> Eval Term
+membership scope target subject = do
+    form <- withReferences scope (expression scope) target
+    schema <- eval form >>= schemaOf
+    value <- argument scope (expression scope) subject
+    Valid.valid (predicate emptyScope) schema value
+
+validTerm :: Schema -> Term -> Eval Term
+validTerm schema term = Valid.valid (predicate emptyScope) schema (symbolic term)
 
 operators :: [(Text, Fragment)]
 operators =
@@ -113,13 +125,6 @@ logical scope separator args = do
     let sql = parens (separate separator (map code terms))
     pure (combine sql (scalar SBool) terms)
 
-combine :: Fragment -> Field -> [Term] -> Term
-combine sql field terms = Term sql result references hasAggregate
-  where
-    result = if any (.field.nullable) terms then nullableField field else field
-    references = foldMap columns terms
-    hasAggregate = any aggregated terms
-
 binary :: Fragment -> Term -> Term -> Eval Term
 binary op left right = do
     result <- if op `elem` ["+", "-", "*"]
@@ -156,8 +161,7 @@ validateLiteral term value = case value.code of
     _ -> pure ()
 
 numericField :: Kind -> Field
-numericField (Exact kind) = scalar kind
-numericField Number = Field Number (Union (Scalar SInteger) (Scalar SFloat)) False
+numericField = baseField
 
 requireNumber :: Term -> Eval ()
 requireNumber term =
