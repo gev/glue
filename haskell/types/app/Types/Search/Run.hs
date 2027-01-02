@@ -26,23 +26,24 @@ runExamples :: IO ()
 runExamples = do
     manual <- runFile "einstein.glue"
     planned <- runFile "einstein-planned.glue"
-    unless (manual == planned) $
+    unless (manual == planned) do
         fail "Manual and planned searches disagree"
   where
     runFile file = do
         putStrLn file
         source <- getDataFileName file >>= T.readFile
         ast <- either (fail . show) pure (parseGlue source)
-        results <- forM engines $ \(name, engine) -> do
+        results <- forM engines \(name, engine) -> do
             T.putStrLn name
             value <- runQuery name engine ast
             print value
             pure value
         verify results
     verify results = do
-        forM_ results $ \value -> do
-            unless (objectLookup "water_drinker" value == Just (Symbol "norwegian")
-                    && objectLookup "zebra_owner" value == Just (Symbol "german")) $
+        forM_ results \value -> do
+            let drinker = objectLookup "water_drinker" value
+                owner = objectLookup "zebra_owner" value
+            unless (drinker == Just (Symbol "norwegian") && owner == Just (Symbol "german")) do
                 fail "Incorrect water drinker or zebra owner"
             case objectLookup "solutions" value of
                 Just (List [List rows]) | length rows == 5 -> pure ()

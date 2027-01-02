@@ -6,7 +6,7 @@ import Types.Search.Query
 
 kanren :: Engine
 kanren (Query n fields goals) = do
-    K.KStruct 0 items <- K.runKanren maxBound $ \answer ->
+    K.KStruct 0 items <- K.runKanren maxBound \answer ->
         K.conj (map compile goals <> [K.eq answer (K.KStruct 0 variables)])
     traverse readCell items
   where

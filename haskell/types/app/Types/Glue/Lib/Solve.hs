@@ -6,6 +6,6 @@ import Glue.Lib.Types.Value (Expr)
 import Types.Search.Query (Engine)
 
 solve :: Engine -> Expr
-solve engine = Special $ \args -> do
+solve engine = Special \args -> do
     (query, _) <- prepare Manual args
     runSearch engine query

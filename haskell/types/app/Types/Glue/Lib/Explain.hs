@@ -7,7 +7,7 @@ import Glue.Lib.Types.Value (Expr, failure)
 import Types.Search.Plan (counts)
 
 explain :: Expr
-explain = Special $ \case
+explain = Special \case
     [List (Symbol op : args)] | op == "solve" || op == "solve-planned" -> do
         (query, steps) <- prepare (if op == "solve-planned" then Planned else Manual) args
         pure (List (zipWith entry (map fst steps) (counts query)))

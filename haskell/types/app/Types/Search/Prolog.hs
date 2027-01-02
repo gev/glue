@@ -1,5 +1,6 @@
 module Types.Search.Prolog (prolog) where
 
+import Data.Traversable (for)
 import Logic.Prolog.Goal qualified as P
 import Logic.Prolog.Program (Program (..))
 import Logic.Prolog.Solver (solve)
@@ -10,7 +11,7 @@ import Types.Search.Query
 prolog :: Engine
 prolog (Query n fields goals) = do
     answer <- solve (Program []) (map compile goals)
-    traverse (\i -> readCell (reify (variable i) answer)) [0 .. n * length fields - 1]
+    for [0 .. n * length fields - 1] \i -> readCell (reify (variable i) answer)
   where
     variable = var . show
     compile (Permute ids) = P.Permute (closed (map Atom [1..n])) (closed (map variable ids))

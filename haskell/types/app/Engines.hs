@@ -20,7 +20,7 @@ checkPlanning = do
             , ("(solve-planned Row (at 1 (Row :color 'red)) (at 2 (Row :color 'red)))", 0)
             , ("(solve-planned Row (offset 1 (Row :color 'blue) (Row :color 'red)))", 1)
             ]
-    forM_ engines $ \(name, engine) -> do
+    forM_ engines \(name, engine) -> do
         let mixed = "(do (type A 1 2) (type B 2 3) (type Excluded 3) "
                  <> "(type N (intersection Integer (difference (union A B) Excluded))) "
                  <> "(type Label \"a\" \"b\") (type Pair (:n N :label Label)) "
@@ -28,13 +28,13 @@ checkPlanning = do
                  <> "(valid? (List Pair) rows))"
         astMixed <- either (fail . show) pure (parseGlue mixed)
         resultMixed <- runQuery name engine astMixed
-        unless (resultMixed == Bool True) (fail "Invalid typed rows")
-        forM_ cases $ \(body, count) -> do
+        unless (resultMixed == Bool True) do
+            fail "Invalid typed rows"
+        forM_ cases \(body, count) -> do
             ast <- either (fail . show) pure (parseGlue (query body))
-            value <- runQuery name engine ast
-            case value of
+            runQuery name engine ast >>= \case
                 List xs | length xs == count -> pure ()
-                _ -> fail (show body <> " returned " <> show value)
+                value -> fail (show body <> " returned " <> show value)
         let profile body = do
                 ast <- either (fail . show) pure (parseGlue (query ("(explain " <> body <> ")")))
                 runQuery name engine ast
@@ -42,11 +42,13 @@ checkPlanning = do
         planned <- profile "(solve-planned Row (at 1 (Row :color 'blue)))"
         let counts (List steps) = traverse (objectLookup "remaining") steps
             counts _ = Nothing
-        unless (counts manual == Just [Integer 2, Integer 1]
-                && counts planned == Just [Integer 1, Integer 1]) $
+        let manualOK = counts manual == Just [Integer 2, Integer 1]
+            plannedOK = counts planned == Just [Integer 1, Integer 1]
+        unless (manualOK && plannedOK) do
             fail "Incorrect prefix counts"
         forM_ ["(do (type Open (:n Integer)) (solve-planned Open))", "(solve Row)", "(solve-planned Row (permute color))",
-               "(solve-planned Row (Row :color 'green))"] $ \body -> do
+               "(solve-planned Row (Row :color 'green))"] \body -> do
             ast <- either (fail . show) pure (parseGlue (query body))
             result <- isLeft <$> evaluateQuery name engine ast
-            unless result (fail ("Expected an error for " <> show body))
+            unless result do
+                fail ("Expected an error for " <> show body)

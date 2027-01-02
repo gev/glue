@@ -2,51 +2,90 @@ cabal-version: 3.8
 name: types
 version: 0.1.0.0
 synopsis: Structural data types for Glue
+description: Type declarations, validation, construction and pattern matching for Glue.
 license: BSD-3-Clause
+author: ReactHome Team
+maintainer: gazdovsky@gmail.com
+category: Language
+extra-doc-files: README.md
 build-type: Simple
 data-files:
   catalog.glue
   einstein-planned.glue
   einstein.glue
 
-library
-  hs-source-dirs: src
-  exposed-modules:
-    Types.Glue.Lib.Types
-    Types.Glue.Lib.Types.Construct
-    Types.Glue.Lib.Types.Describe
-    Types.Glue.Lib.Types.Schema
-    Types.Glue.Lib.Types.Type
-    Types.Glue.Lib.Types.Valid
-
+common common-options
   default-language: GHC2024
-  default-extensions: OverloadedStrings
+  default-extensions:
+    BlockArguments
+    DerivingStrategies
+    DuplicateRecordFields
+    OverloadedRecordDot
+    OverloadedStrings
+    RecordWildCards
+
   ghc-options: -Wall
   build-depends:
     base >=4.19 && <5,
-    containers,
-    glue,
-    text,
+    containers >=0.6 && <0.9,
+    glue ^>=0.1,
+    text >=2 && <3,
 
-test-suite types-glue
-  type: exitcode-stdio-1.0
-  hs-source-dirs: test
-  main-is: Main.hs
+library
+  import: common-options
+  hs-source-dirs: src
+  -- cabal-gild: discover src
+  exposed-modules:
+    Glue.Lib.Types
+    Glue.Lib.Types.Complement
+    Glue.Lib.Types.Construct
+    Glue.Lib.Types.Describe
+    Glue.Lib.Types.Difference
+    Glue.Lib.Types.Intersection
+    Glue.Lib.Types.List
+    Glue.Lib.Types.Match
+    Glue.Lib.Types.Type
+    Glue.Lib.Types.Union
+    Glue.Lib.Types.Valid
+    Glue.Lib.Types.Value
+
+common data-paths
   other-modules: Paths_types
   autogen-modules: Paths_types
-  default-language: GHC2024
-  default-extensions: OverloadedStrings
-  ghc-options: -Wall
+
+test-suite types-glue
+  import: common-options, data-paths
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  -- cabal-gild: discover test --exclude=*/Spec.hs
+  other-modules:
+    Glue.Lib.Types.CatalogSpec
+    Glue.Lib.Types.ComplementSpec
+    Glue.Lib.Types.ConstructSpec
+    Glue.Lib.Types.DescribeSpec
+    Glue.Lib.Types.DifferenceSpec
+    Glue.Lib.Types.Helpers
+    Glue.Lib.Types.IntersectionSpec
+    Glue.Lib.Types.ListSpec
+    Glue.Lib.Types.MatchSpec
+    Glue.Lib.Types.TypeSpec
+    Glue.Lib.Types.UnionSpec
+    Glue.Lib.Types.ValidSpec
+    Glue.Lib.Types.ValueSpec
+    Glue.Lib.TypesSpec
+    Glue.TypesIntegrationSpec
+
+  main-is: Spec.hs
   build-depends:
-    base,
-    glue,
-    text,
+    hspec,
     types,
 
+  build-tool-depends: hspec-discover:hspec-discover
+
 common search-options
+  import: common-options, data-paths
   hs-source-dirs: app
   other-modules:
-    Paths_types
     Types.Glue.Lib.Explain
     Types.Glue.Lib.Search
     Types.Glue.Lib.Select
@@ -59,20 +98,10 @@ common search-options
     Types.Search.Run
     Types.Search.TypedKanren
 
-  autogen-modules: Paths_types
-  default-language: GHC2024
-  default-extensions: OverloadedStrings
-  ghc-options:
-    -Wall
-    -O2
-
   build-depends:
-    base,
-    containers,
-    glue,
-    logic,
-    text,
-    typedKanren,
+    logic ^>=0.1,
+    typedKanren ^>=0.1,
+    types,
 
 executable einstein-types
   import: search-options
