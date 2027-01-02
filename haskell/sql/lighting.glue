@@ -1,0 +1,19 @@
+(do
+    (type Room (:id Integer :name String))
+    (type Device (:id Integer :room_id Integer))
+    (type Channel (:device_id Integer :kind String :power Float))
+
+    (def rooms (table 'rooms Room))
+    (def devices (table 'devices Device))
+    (def channels (table 'channels Channel))
+
+    (def lighting
+        (query
+            (rooms :id ?room :name ?name)
+            (devices :id ?device :room_id ?room)
+            (channels :device_id ?device :kind "lighting" :power ?power)
+            (group-by ?room ?name)
+            (select (:room ?name :power (sum ?power)))
+            (order-by ?name)))
+
+    (run db lighting))

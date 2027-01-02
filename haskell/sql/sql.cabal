@@ -1,0 +1,91 @@
+cabal-version: 3.8
+name: sql
+version: 0.1.0.0
+synopsis: Typed SQLite queries for Glue
+description: Compile Glue record patterns and relational expressions to parameterized SQLite queries.
+license: BSD-3-Clause
+author: ReactHome Team
+maintainer: gazdovsky@gmail.com
+category: Database
+build-type: Simple
+data-files: lighting.glue
+extra-doc-files: README.md
+
+common common-options
+  build-depends:
+    base >=4.19 && <5,
+    containers >=0.6 && <0.9,
+    direct-sqlite >=2.3.29 && <2.4,
+    glue ^>=0.1,
+    text >=2 && <3,
+    types ^>=0.1,
+
+  default-language: GHC2024
+  default-extensions:
+    BlockArguments
+    DerivingStrategies
+    DuplicateRecordFields
+    MultiWayIf
+    OverloadedRecordDot
+    OverloadedStrings
+    RecordWildCards
+
+library
+  import: common-options
+  hs-source-dirs: src
+  -- cabal-gild: discover src
+  exposed-modules:
+    Glue.Lib.SQL
+    Glue.Lib.SQL.Expression
+    Glue.Lib.SQL.Fragment
+    Glue.Lib.SQL.From
+    Glue.Lib.SQL.OrderBy
+    Glue.Lib.SQL.Params
+    Glue.Lib.SQL.Query
+    Glue.Lib.SQL.Render
+    Glue.Lib.SQL.Run
+    Glue.Lib.SQL.SchemaOf
+    Glue.Lib.SQL.Select
+    Glue.Lib.SQL.Table
+    Glue.Lib.SQL.Value
+    Glue.Lib.SQL.Variable
+
+common data-paths
+  other-modules: Paths_sql
+  autogen-modules: Paths_sql
+
+test-suite sql-test
+  import: common-options, data-paths
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  -- cabal-gild: discover test --exclude=*/Spec.hs
+  other-modules:
+    Glue.Lib.SQL.ExpressionSpec
+    Glue.Lib.SQL.FragmentSpec
+    Glue.Lib.SQL.FromSpec
+    Glue.Lib.SQL.Helpers
+    Glue.Lib.SQL.OrderBySpec
+    Glue.Lib.SQL.ParamsSpec
+    Glue.Lib.SQL.QuerySpec
+    Glue.Lib.SQL.RenderSpec
+    Glue.Lib.SQL.RunSpec
+    Glue.Lib.SQL.SchemaOfSpec
+    Glue.Lib.SQL.SelectSpec
+    Glue.Lib.SQL.TableSpec
+    Glue.Lib.SQL.ValueSpec
+    Glue.Lib.SQL.VariableSpec
+    Glue.Lib.SQLSpec
+    Glue.SQLIntegrationSpec
+
+  main-is: Spec.hs
+  build-depends:
+    hspec,
+    sql,
+
+  build-tool-depends: hspec-discover:hspec-discover
+
+executable sql
+  import: common-options, data-paths
+  hs-source-dirs: app
+  main-is: Main.hs
+  build-depends: sql
